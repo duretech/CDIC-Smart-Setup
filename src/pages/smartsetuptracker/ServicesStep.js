@@ -1159,7 +1159,8 @@ const updateClinicalRangeAttributes = (existingAttributes = [], values) => {
     (attr) =>
       attr.name !== "rangeEnabled" &&
       attr.name !== "lowRange" &&
-      attr.name !== "highRange"
+      attr.name !== "highRange" &&
+      attr.name !== "rangeValidation"
   );
 
   // Add clinical range only when type is Number
@@ -1193,6 +1194,14 @@ const updateClinicalRangeAttributes = (existingAttributes = [], values) => {
         value: String(values.highRange)
       }
     );
+
+     // Add validation type only if selected
+    if (values.rangeValidation) {
+      filteredAttributes.push({
+        name: "rangeValidation",
+        value: values.rangeValidation
+      });
+    }
   }
 
   return filteredAttributes;
@@ -3872,6 +3881,10 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                     questionObject?.attributesArray?.find(
                       (attr) => attr.name === "highRange"
                     )?.value ?? "",
+                  rangeValidation:
+                  questionObject?.attributesArray?.find(
+                    (attr) => attr.name === "rangeValidation"
+                  )?.value ?? "warning",
                 }}
                 enableReinitialize
                 validationSchema={questionObjectSchema}
@@ -3998,6 +4011,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                                 if (e.target.value !== "number") {
                                                   formRef.current?.setFieldValue("lowRange", "");
                                                   formRef.current?.setFieldValue("highRange", "");
+                                                  formRef.current?.setFieldValue("rangeValidation", "");
                                                 }
                                               }}
                                             >
@@ -4182,7 +4196,6 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                           })}
 
                         </Tabs>
-                        <br />
                         <Form.Group>
                           <Field name="mandatory">
                             {({ field, meta }) => {
@@ -4381,7 +4394,52 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                     )}
                                   </Field>
                                 </div>
+                                
+                                {/* Range Validation */}
+                                {formRef.current?.values?.lowRange !== "" &&
+                                formRef.current?.values?.lowRange !== undefined &&
+                                formRef.current?.values?.highRange !== "" &&
+                                formRef.current?.values?.highRange !== undefined && (
+                                  <div className="row mt-3" style={{marginLeft: "0px"}}>
+                                    <div className="col-md-12">
+                                      <Form.Label className="label">
+                                        Validation Type
+                                      </Form.Label>
 
+                                      <Field name="rangeValidation">
+                                        {({ field, form }) => (
+                                          <div>
+                                            <Form.Check
+                                              inline
+                                              type="radio"
+                                              id="rangeValidationWarning"
+                                              label="Warning"
+                                              name="rangeValidation"
+                                              value="warning"
+                                              checked={field.value === "warning"}
+                                              onChange={(e) => {
+                                                form.setFieldValue("rangeValidation", e.target.value);
+                                              }}
+                                            />
+
+                                            <Form.Check
+                                              inline
+                                              type="radio"
+                                              id="rangeValidationPrevent"
+                                              label="Prevent Submission"
+                                              name="rangeValidation"
+                                              value="prevent"
+                                              checked={field.value === "prevent"}
+                                              onChange={(e) => {
+                                                form.setFieldValue("rangeValidation", e.target.value);
+                                              }}
+                                            />
+                                          </div>
+                                        )}
+                                      </Field>
+                                    </div>
+                                  </div>
+                                )}
                               </div>
                             </Form.Group>
                           )}
