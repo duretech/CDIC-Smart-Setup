@@ -49,6 +49,62 @@ const RegistrationStep = () => {
     attributeRefType: Yup.string().required('Attribute Type is required'),
     parentQuestion: Yup.string(),
     dependentValue: Yup.string(),
+     lowRange: Yup.mixed().test(
+        "range-validation",
+        "Lower Limit is required when Upper Limit is entered.",
+        function (value) {
+          const { highRange } = this.parent;
+    
+          if (value === "" || value === undefined || value === null) {
+            return (
+              highRange === "" ||
+              highRange === undefined ||
+              highRange === null
+            );
+          }
+    
+          return true;
+        }
+      ),
+    
+      highRange: Yup.mixed()
+        .test(
+          "range-validation",
+          "Upper Limit is required when Lower Limit is entered.",
+          function (value) {
+            const { lowRange } = this.parent;
+    
+            if (value === "" || value === undefined || value === null) {
+              return (
+                lowRange === "" ||
+                lowRange === undefined ||
+                lowRange === null
+              );
+            }
+    
+            return true;
+          }
+        )
+        .test(
+          "greater-than-low",
+          "Upper Limit must be greater than Lower Limit.",
+          function (value) {
+            const { lowRange } = this.parent;
+    
+            if (
+              value === "" ||
+              value === undefined ||
+              value === null ||
+              lowRange === "" ||
+              lowRange === undefined ||
+              lowRange === null
+            ) {
+              return true;
+            }
+    
+            return Number(value) > Number(lowRange);
+          }
+        ),
   });
   //variable for Add New Section
   const addNewSectionFormRef = useRef(null);
@@ -321,6 +377,60 @@ const RegistrationStep = () => {
     setSelectedOptions([...selectedOptions]);
   };
 
+  const updateClinicalRangeAttributes = (existingAttributes = [], values) => {
+    // Keep all existing attributes except old clinical range attributes
+    const filteredAttributes = existingAttributes.filter(
+      (attr) =>
+        attr.name !== "rangeEnabled" &&
+        attr.name !== "lowRange" &&
+        attr.name !== "highRange" &&
+        attr.name !== "rangeValidation"
+    );
+
+    // Add clinical range only when type is Number
+    // and both Lower Limit and Upper Limit are provided
+    const hasLowRange =
+      values.lowRange !== undefined &&
+      values.lowRange !== null &&
+      values.lowRange !== "";
+
+    const hasHighRange =
+      values.highRange !== undefined &&
+      values.highRange !== null &&
+      values.highRange !== "";
+
+    if (
+      values.attributeRefType === "number" &&
+      hasLowRange &&
+      hasHighRange
+    ) {
+      filteredAttributes.push(
+        {
+          name: "rangeEnabled",
+          value: 'true'
+        },
+        {
+          name: "lowRange",
+          value: String(values.lowRange)
+        },
+        {
+          name: "highRange",
+          value: String(values.highRange)
+        }
+      );
+
+      // Add validation type only if selected
+      if (values.rangeValidation) {
+        filteredAttributes.push({
+          name: "rangeValidation",
+          value: values.rangeValidation
+        });
+      }
+    }
+
+    return filteredAttributes;
+  };
+
   const pushQuestion = (props) => {
     let values = props;
     values.type = props.attributeRefType;
@@ -416,11 +526,17 @@ const RegistrationStep = () => {
     if (isEditQuestion) {
       arrayHolder.map((el, idx) => {
         if (el.orignalname == values.orignalname) {
+          const updatedAttributesArray = updateClinicalRangeAttributes(
+            el.attributesArray,
+            values
+          );
           el.name = values.name
           el.mandatory = values.mandatory
           el.languages = values.languages
           el.parentQuestion = values.parentQuestion ? values.parentQuestion : ""
           el.dependentValue = values.dependentValue ? values.dependentValue : ""
+          //custome attribute
+          el.attributesArray = updatedAttributesArray
           // Updated Elements to be marked
           el.isupdate = true
           if (el.type === 'optionset') {
@@ -531,7 +647,11 @@ const RegistrationStep = () => {
       values['programSectionFlag'] = false;
       values['orignalname'] = values.name;
       values['optionvaluesLocale'] = localeHolder;
-
+      //custome attribute
+      values['attributesArray'] = updateClinicalRangeAttributes(
+          [],
+          values
+        )
       // Initialize options array for new questions
       if (values.type == 'optionset') {
         values['options'] = optionsArray.map((optionValue, index) => ({
@@ -1639,7 +1759,22 @@ const RegistrationStep = () => {
             <Formik
               key={tempKey}
               innerRef={formRef}
-              initialValues={questionObject}
+              //initialValues={questionObject}
+              initialValues={{
+                  ...questionObject,
+                  lowRange:
+                    questionObject?.attributesArray?.find(
+                      (attr) => attr.name === "lowRange"
+                    )?.value ?? "",
+                  highRange:
+                    questionObject?.attributesArray?.find(
+                      (attr) => attr.name === "highRange"
+                    )?.value ?? "",
+                  rangeValidation:
+                  questionObject?.attributesArray?.find(
+                    (attr) => attr.name === "rangeValidation"
+                  )?.value ?? "warning",
+                }}
               enableReinitialize
               validationSchema={questionObjectSchema}
               onSubmit={values => {
@@ -1729,6 +1864,15 @@ const RegistrationStep = () => {
                                               className='form-control'
                                               {...field}
                                               disabled={isEditQuestion}
+                                              onChange={(e) => {
+                                                field.onChange(e);
+
+                                                if (e.target.value !== "number") {
+                                                  formRef.current?.setFieldValue("lowRange", "");
+                                                  formRef.current?.setFieldValue("highRange", "");
+                                                  formRef.current?.setFieldValue("rangeValidation", "");
+                                                }
+                                              }}
                                             >
                                               <option value="">Select Type</option>
                                               <option value="text">Text</option>
@@ -1901,7 +2045,6 @@ const RegistrationStep = () => {
                           })}
 
                         </Tabs>
-                        <br />
                         <Form.Group>
                           <Field name="mandatory">
                             {({ field, meta }) => {
@@ -1948,6 +2091,205 @@ const RegistrationStep = () => {
                             name="mandatory"
                           />
                         </Form.Group>
+                        {/* Clinical Range - only for Number type */}
+                        {formRef.current !== null &&
+                          formRef.current.values.attributeRefType === "number" && (
+                            <Form.Group>
+                              <Form.Label className="label">Set Lower/Upper Limit</Form.Label>
+
+                              <div className="row">
+
+                                {/* Lower Limit */}
+                                <div className="col-md-6">
+                                  <Field
+                                    name="lowRange"
+                                    validate={(value) => {
+                                      const highRange = formRef.current?.values?.highRange;
+
+                                      // Both empty - valid
+                                      if (
+                                        (value === undefined || value === "") &&
+                                        (highRange === undefined || highRange === "")
+                                      ) {
+                                        return undefined;
+                                      }
+
+                                      // Upper Limit entered but Lower Limit empty
+                                      if (
+                                        (value === undefined || value === "") &&
+                                        highRange !== undefined &&
+                                        highRange !== ""
+                                      ) {
+                                        return "Lower Limit is required.";
+                                      }
+
+                                      // Lower Limit entered but Upper Limit empty
+                                      if (
+                                        value !== undefined &&
+                                        value !== "" &&
+                                        (highRange === undefined || highRange === "")
+                                      ) {
+                                        return "Upper Limit is required.";
+                                      }
+
+                                      // Both entered - High must be greater than Low
+                                      if (Number(highRange) <= Number(value)) {
+                                        return "Lower Limit must be less than Upper Limit.";
+                                      }
+
+                                      return undefined;
+                                    }}
+                                  >
+                                    {({ field, meta }) => (
+                                      <>
+                                      {console.log("field ",field,questionObject)}
+                                        <Form.Label className="label">Lower Limit</Form.Label>
+
+                                        <Form.Control
+                                          {...field}
+                                          type="number"
+                                          step="any"
+                                          placeholder="Lower Limit"
+                                          isInvalid={meta.touched && !!meta.error}
+                                          onChange={(e) => {
+                                            field.onChange(e);
+
+                                            // Revalidate Upper Limit when Lower Limit changes
+                                            setTimeout(() => {
+                                              formRef.current?.validateField("highRange");
+                                            }, 0);
+                                          }}
+                                        />
+
+                                        {meta.touched && meta.error && (
+                                          <Form.Text className="text-danger">
+                                            {meta.error}
+                                          </Form.Text>
+                                        )}
+                                      </>
+                                    )}
+                                  </Field>
+                                </div>
+
+                                {/* Upper Limit */}
+                                <div className="col-md-6">
+                                  <Field
+                                    name="highRange"
+                                    validate={(value) => {
+                                      const lowRange = formRef.current?.values?.lowRange;
+
+                                      // Both empty - valid
+                                      if (
+                                        (value === undefined || value === "") &&
+                                        (lowRange === undefined || lowRange === "")
+                                      ) {
+                                        return undefined;
+                                      }
+
+                                      // Lower Limit entered but Upper Limit empty
+                                      if (
+                                        (value === undefined || value === "") &&
+                                        lowRange !== undefined &&
+                                        lowRange !== ""
+                                      ) {
+                                        return "Upper Limit is required.";
+                                      }
+
+                                      // Upper Limit entered but Lower Limit empty
+                                      if (
+                                        value !== undefined &&
+                                        value !== "" &&
+                                        (lowRange === undefined || lowRange === "")
+                                      ) {
+                                        return "Lower Limit is required.";
+                                      }
+
+                                      // Both entered - High must be greater than Low
+                                      if (Number(value) <= Number(lowRange)) {
+                                        return "Upper Limit must be greater than Lower Limit.";
+                                      }
+
+                                      return undefined;
+                                    }}
+                                  >
+                                    {({ field, meta }) => (
+                                      <>
+                                        <Form.Label className="label">Upper Limit</Form.Label>
+
+                                        <Form.Control
+                                          {...field}
+                                          type="number"
+                                          step="any"
+                                          placeholder="Upper Limit"
+                                          isInvalid={meta.touched && !!meta.error}
+                                          onChange={(e) => {
+                                            field.onChange(e);
+
+                                            // Revalidate Lower Limit when Upper Limit changes
+                                            setTimeout(() => {
+                                              formRef.current?.validateField("lowRange");
+                                            }, 0);
+                                          }}
+                                        />
+
+                                        {meta.touched && meta.error && (
+                                          <Form.Text className="text-danger">
+                                            {meta.error}
+                                          </Form.Text>
+                                        )}
+                                      </>
+                                    )}
+                                  </Field>
+                                </div>
+                                
+                                {/* Range Validation */}
+                                {formRef.current?.values?.lowRange !== "" &&
+                                formRef.current?.values?.lowRange !== undefined &&
+                                formRef.current?.values?.highRange !== "" &&
+                                formRef.current?.values?.highRange !== undefined && (
+                                  <div className="row mt-3" style={{marginLeft: "0px"}}>
+                                    <div className="col-md-12">
+                                      <Form.Label className="label">
+                                        Validation Type
+                                      </Form.Label>
+
+                                      <Field name="rangeValidation">
+                                        {({ field, form }) => (
+                                          <div>
+                                            <Form.Check
+                                              inline
+                                              type="radio"
+                                              id="rangeValidationWarning"
+                                              label="Warning"
+                                              name="rangeValidation"
+                                              value="warning"
+                                              checked={field.value === "warning"}
+                                              onChange={(e) => {
+                                                form.setFieldValue("rangeValidation", e.target.value);
+                                              }}
+                                            />
+
+                                            <Form.Check
+                                              inline
+                                              type="radio"
+                                              id="rangeValidationPrevent"
+                                              label="Prevent Submission"
+                                              name="rangeValidation"
+                                              value="prevent"
+                                              checked={field.value === "prevent"}
+                                              onChange={(e) => {
+                                                form.setFieldValue("rangeValidation", e.target.value);
+                                              }}
+                                            />
+                                          </div>
+                                        )}
+                                      </Field>
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            </Form.Group>
+                          )}
                         <Form.Group>
                           <Field name="parentQuestion">
                             {({ field, form }) => {
