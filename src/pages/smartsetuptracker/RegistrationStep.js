@@ -857,7 +857,7 @@ const RegistrationStep = () => {
       }
 
       Swal.fire({
-        title: "Cannot Delete Question",
+        title: "Cannot Remove Question",
         html: `
           ${message}
           Please unmap the dependency first.
@@ -874,10 +874,10 @@ const RegistrationStep = () => {
 
     Swal.fire({
       title: 'Are you sure?',
-      text: "Once this question is deleted, it cannot be restored!",
+      //text: "Once this question is deleted, it cannot be restored!",
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonText: 'Yes, delete it!',
+      confirmButtonText: 'Yes, remove it!',
       cancelButtonText: 'Cancel',
       customClass: {
         confirmButton: 'swal2-confirm-btn',
@@ -887,15 +887,17 @@ const RegistrationStep = () => {
     }).then((result) => {
       if (result.isConfirmed) {
         // Execute deletion logic when "Yes" is clicked
+
         const updatedAttributes = attribuetArray.filter(
           (_, index) => index !== indexToDelete
         );
         setAttribuetArray([...updatedAttributes]);
 
-        const element = attribuetArray[indexToDelete];
+        //commented this as now we are not deleting just unmapping from section
+        // const element = attribuetArray[indexToDelete];
 
-        const tempDeleteHolder = [...deletedAttributeArray, element];
-        setDeletedAttributeArray(tempDeleteHolder);
+        // const tempDeleteHolder = [...deletedAttributeArray, element];
+        // setDeletedAttributeArray(tempDeleteHolder);
 
         const updatedProgramSections = userTemplate.programSections.map((section) => {
           const updatedTrackedAttributes = section.trackedEntityAttributes.filter(
@@ -905,16 +907,28 @@ const RegistrationStep = () => {
         });
         userTemplate.programSections = updatedProgramSections;
 
-        const updatedTopLevelAttributes = userTemplate.trackedentityattributes.filter(
-          (attribute) => attribute.orignalname !== originalName
+        const updatedTrackedAttributes = userTemplate.trackedentityattributes.map(
+          (trackedentityattribute) =>
+            trackedentityattribute.name === originalName
+              ? { ...trackedentityattribute, programSectionFlag: false }
+              : trackedentityattribute
         );
-        userTemplate.trackedentityattributes = updatedTopLevelAttributes;
+
+        userTemplate.trackedentityattributes = updatedTrackedAttributes;
+
+        //commented this as now we are not deleting just unmapping
+        // const updatedTopLevelAttributes = userTemplate.trackedentityattributes.filter(
+        //   (attribute) => attribute.orignalname !== originalName
+        // );
+        // userTemplate.trackedentityattributes = updatedTopLevelAttributes;
+
         userTemplate.attributedependentquestions = dependentArray
+        console.log("userTemplate",userTemplate)
         dispatch(setUserTemplate({ ...userTemplate }));
 
         Swal.fire({
-          title: 'Deleted!',
-          text: 'The question has been successfully deleted.',
+          title: 'Removed!',
+          text: 'The question has been successfully removed from section.',
           icon: 'success',
           confirmButtonText: 'OK',
           customClass: {
@@ -925,7 +939,7 @@ const RegistrationStep = () => {
         // Action canceled by the user
         Swal.fire({
           title: 'Cancelled',
-          text: 'The question was not deleted.',
+          text: 'The question was not removed.',
           icon: 'info',
           confirmButtonText: 'OK',
           customClass: {
@@ -1382,11 +1396,22 @@ const RegistrationStep = () => {
                     handleDelete(element.orignalname)
                   }}
                   type="button"
-                  title="Delete Question"
-                  className={`btn btn-danger btn_Edit${isSmartsetupDisabled(element) ? " disabled-in-smartsetup" : disabledArray.includes(element.name) ? " disabled" : ""}`}
+                  title={sectionKey ? sectionKey.includes("unmapped") ? "Remove Question" : "Delete Question" : "Delete Question"}
+                  //className={`btn btn-danger btn_Edit${isSmartsetupDisabled(element) ? " disabled-in-smartsetup" : disabledArray.includes(element.name) ? " disabled" : ""}`}
+                  className={
+                    sectionKey?.includes("unmapped")
+                      ? "hide"
+                      : `btn btn-danger btn_Edit${
+                          isSmartsetupDisabled(element)
+                            ? " disabled-in-smartsetup"
+                            : disabledArray.includes(element.name)
+                            ? " disabled"
+                            : ""
+                        }`
+                  }
                   disabled={isSmartsetupDisabled(element)}
                 >
-                  <i className="fas fa-trash" style={{
+                  <i className={sectionKey ? sectionKey.includes("unmapped") ? "fas fa-trash" : "fas fa-xmark": "fas fa-xmark"} style={{
                     cursor: isSmartsetupDisabled(element) ? "default" : "pointer",
                     opacity: isSmartsetupDisabled(element) ? 0.5 : 1,
                   }}></i>
