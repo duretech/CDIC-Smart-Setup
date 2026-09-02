@@ -1882,7 +1882,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
       }
 
       Swal.fire({
-        title: "Cannot Delete Question",
+        title: "Cannot Remove Question",
         html: `
           ${message}
           Please unmap the dependency first.
@@ -1898,10 +1898,10 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
     }
     Swal.fire({
       title: 'Are you sure?',
-      text: "Once this question is deleted, it cannot be restored!",
+      //text: "Once this question is deleted, it cannot be restored!",
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonText: 'Yes, delete it!',
+      confirmButtonText: 'Yes, remove it!',
       cancelButtonText: 'Cancel',
       customClass: {
         confirmButton: 'swal2-confirm-btn',
@@ -1916,8 +1916,14 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
           updatedStageArray = prevStageArray.map((stage, idx) => {
             if (idx === stageIndex) {
               // Filter out the element matching the given `orignalname`
-              const updatedDataElements = stage.dataelements.filter(
-                (element) => element.orignalname !== dataElementOrignalName
+              // const updatedDataElements = stage.dataelements.filter(
+              //   (element) => element.orignalname !== dataElementOrignalName
+              // );
+
+              const updatedDataElements = stage.dataelements.map((element) =>
+                element.orignalname === dataElementOrignalName
+                  ? { ...element, programStageSectionFlag: false }
+                  : element
               );
 
               return { ...stage, dataelements: updatedDataElements };
@@ -1947,15 +1953,15 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
             updatedUserTemplate.programstages[stageIndex]
               .programStageSections[sectionIndex].dataElements = updatedSectionDataElements;
           }
-
+          
           // Dispatch the updated template
           dispatch(setUserTemplate(updatedUserTemplate));
 
         }, 0);
 
         Swal.fire({
-          title: 'Deleted!',
-          text: 'The question has been successfully deleted.',
+          title: 'Removed!',
+          text: 'The question has been successfully removed from section.',
           icon: 'success',
           confirmButtonText: 'OK',
           customClass: {
@@ -1965,7 +1971,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
       } else {
         Swal.fire({
           title: 'Cancelled',
-          text: 'The question was not deleted.',
+          text: 'The question was not removed.',
           icon: 'info',
           confirmButtonText: 'OK',
           customClass: {
@@ -2604,7 +2610,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                                 handleDeleteQuestion(stageIndex, dataElement.orignalname, sectionIndex, dataElement, e)
                                               }
                                               type="button"
-                                              title="Delete Question"
+                                              title="Remove Question"
                                               className={`btn btn-danger btn_Edit${isSmartsetupDisabled(dataElement) ? " disabled-in-smartsetup" : ""}`}
                                               disabled={isSmartsetupDisabled(dataElement)}
                                               style={{
@@ -2618,7 +2624,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                                     : 1,
                                               }}
                                             >
-                                              <i className="fas fa-trash" style={{
+                                              <i className="fas fa-xmark" style={{
                                                 cursor:
                                                   isSmartsetupDisabled(dataElement)
                                                     ? "default"
@@ -2932,7 +2938,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                                 ? 0.5
                                                 : 1,
                                           }}
-                                          type="button" title="Delete Question" className="btn btn-danger btn_Edit">
+                                          type="button" title="Delete Question" className="btn btn-danger btn_Edit hide">
                                           <i className="fas fa-trash"
                                             disabled={isSmartsetupDisabled(dataElement)}
                                             style={{
@@ -3118,8 +3124,8 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                   setDeletedElementArray(tempdeletedElementArray);
                                   setStageArray(tempHolder);
                                 }}
-                                type="button" title="Delete Question" className="btn btn-danger btn_Edit">
-                                <i className="fas fa-trash"></i>
+                                type="button" title="Remove Question" className="btn btn-danger btn_Edit">
+                                <i className="fas fa-xmark"></i>
                               </button>
                             </td>
                             <td className="text-center sequence-column">
