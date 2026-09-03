@@ -1947,7 +1947,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
             updatedUserTemplate.programstages[stageIndex].programStageSections[sectionIndex]) {
             const updatedSectionDataElements = updatedUserTemplate.programstages[stageIndex]
               .programStageSections[sectionIndex].dataElements.filter(
-                (element) => element.formName !== dataElementOrignalName
+                (element) => element.description !== dataElementOrignalName
               );
 
             updatedUserTemplate.programstages[stageIndex]
@@ -2590,17 +2590,17 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                               type="button"
                                               title="Edit Question"
                                               className="btn btn-info btnEdit"
-                                              //disabled={isSmartsetupDisabled(dataElement)}
+                                              disabled={section.name == "Medical Therapy" ? true : false}
                                               style={{
-                                                cursor: isSmartsetupDisabled(dataElement) ? "pointer" : "pointer",
-                                                opacity: isSmartsetupDisabled(dataElement) ? 1 : 1,
+                                                cursor: section.name == "Medical Therapy" ? "default" : isSmartsetupDisabled(dataElement) ? "pointer" : "pointer",
+                                                opacity: section.name == "Medical Therapy" ? 0.5 : isSmartsetupDisabled(dataElement) ? 1 : 1,
                                               }}
                                             >
                                               <i
                                                 className="fa fa-pencil-alt"
                                                 style={{
-                                                  cursor: isSmartsetupDisabled(dataElement) ? "pointer" : "pointer",
-                                                  opacity: isSmartsetupDisabled(dataElement) ? 1 : 1,
+                                                  cursor: section.name == "Medical Therapy" ? "default" : isSmartsetupDisabled(dataElement) ? "pointer" : "pointer",
+                                                  opacity: section.name == "Medical Therapy" ? 0.5 : isSmartsetupDisabled(dataElement) ? 1 : 1,
                                                 }}
                                               ></i>
                                             </button>
@@ -2612,27 +2612,28 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                               type="button"
                                               title="Remove Question"
                                               className={`btn btn-danger btn_Edit${isSmartsetupDisabled(dataElement) ? " disabled-in-smartsetup" : ""}`}
-                                              disabled={isSmartsetupDisabled(dataElement)}
+                                              disabled={section.name == "Medical Therapy" ? true : isSmartsetupDisabled(dataElement)}
                                               style={{
                                                 cursor:
-                                                  isSmartsetupDisabled(dataElement)
+                                                  section.name == "Medical Therapy" || isSmartsetupDisabled(dataElement)
                                                     ? "default"
                                                     : "pointer",
                                                 opacity:
-                                                  isSmartsetupDisabled(dataElement)
+                                                  section.name == "Medical Therapy" || isSmartsetupDisabled(dataElement)
                                                     ? 0.5
                                                     : 1,
                                               }}
                                             >
                                               <i className="fas fa-xmark" style={{
                                                 cursor:
-                                                  isSmartsetupDisabled(dataElement)
+                                                  section.name == "Medical Therapy" || isSmartsetupDisabled(dataElement)
                                                     ? "default"
                                                     : "pointer",
                                                 opacity:
-                                                  isSmartsetupDisabled(dataElement)
+                                                  section.name == "Medical Therapy" || isSmartsetupDisabled(dataElement)
                                                     ? 0.5
                                                     : 1,
+                                                width:"17px"
                                               }}></i>
                                             </button>
                                           </td>
@@ -2644,14 +2645,14 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                                     moveQuestion(stageIndex, dataElement.orignalname, "up");
                                                   }
                                                 }}
-                                                disabled={isSmartsetupDisabled(dataElement) || (elementIndex === 0)}
+                                                disabled={isSmartsetupDisabled(dataElement) || (elementIndex === 0) || section.name == "Medical Therapy"}
                                                 style={{
                                                   cursor:
-                                                    isSmartsetupDisabled(dataElement) || (elementIndex === 0)
+                                                    isSmartsetupDisabled(dataElement) || (elementIndex === 0) || section.name == "Medical Therapy"
                                                       ? "default"
                                                       : "pointer",
                                                   opacity:
-                                                    isSmartsetupDisabled(dataElement) || (elementIndex === 0)
+                                                    isSmartsetupDisabled(dataElement) || (elementIndex === 0) || section.name == "Medical Therapy"
                                                       ? 0.5
                                                       : 1,
                                                 }}
@@ -2663,16 +2664,16 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                                 style={{
                                                   cursor:
                                                     isSmartsetupDisabled(dataElement) ||
-                                                      elementIndex === section?.dataElements.length - 1
+                                                      elementIndex === section?.dataElements.length - 1 || section.name == "Medical Therapy"
                                                       ? "default"
                                                       : "pointer",
                                                   opacity:
                                                     isSmartsetupDisabled(dataElement) ||
-                                                      elementIndex === section?.dataElements.length - 1
+                                                      elementIndex === section?.dataElements.length - 1 || section.name == "Medical Therapy"
                                                       ? 0.5
                                                       : 1,
                                                 }}
-                                                disabled={isSmartsetupDisabled(dataElement)}
+                                                disabled={isSmartsetupDisabled(dataElement) || section.name == "Medical Therapy"}
                                                 onClick={() => {
                                                   if (
                                                     !isSmartsetupDisabled(dataElement) &&
@@ -4845,7 +4846,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                   >
                                     <option value="">Select Section</option>
                                     {sections.map(section => (
-                                      <option key={section.name} value={section.name}>{section.displayName}</option>
+                                      section.name != "Medical Therapy" && <option key={section.name} value={section.name}>{section.displayName}</option>
                                     ))}
                                   </select>
                                 </>

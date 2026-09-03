@@ -901,15 +901,14 @@ const RegistrationStep = () => {
 
         const updatedProgramSections = userTemplate.programSections.map((section) => {
           const updatedTrackedAttributes = section.trackedEntityAttributes.filter(
-            (attribute) => attribute.name !== originalName
+            (attribute) => attribute.description !== originalName
           );
           return { ...section, trackedEntityAttributes: updatedTrackedAttributes };
         });
         userTemplate.programSections = updatedProgramSections;
-
         const updatedTrackedAttributes = userTemplate.trackedentityattributes.map(
           (trackedentityattribute) =>
-            trackedentityattribute.name === originalName
+            trackedentityattribute.orignalname === originalName
               ? { ...trackedentityattribute, programSectionFlag: false }
               : trackedentityattribute
         );
@@ -1415,6 +1414,7 @@ const RegistrationStep = () => {
                   <i className={sectionKey ? sectionKey.includes("unmapped") ? "fas fa-trash" : "fas fa-xmark": "fas fa-xmark"} style={{
                     cursor: isSmartsetupDisabled(element) ? "default" : "pointer",
                     opacity: isSmartsetupDisabled(element) ? 0.5 : 1,
+                    width:"17px"
                   }}></i>
                 </button>
               </td>
