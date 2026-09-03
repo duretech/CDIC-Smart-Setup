@@ -1237,12 +1237,12 @@ const RegistrationStep = () => {
                 {/* Edit and Delete buttons remain the same */}
                 <button
                   onClick={(e) => {
-                    if (isSmartsetupDisabled(element)) {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      return;
-                    }
-                    if (isSmartsetupDisabled(element)) return; // block click if disabled
+                    // if (isSmartsetupDisabled(element)) {
+                    //   e.preventDefault();
+                    //   e.stopPropagation();
+                    //   return;
+                    // }
+                    // if (isSmartsetupDisabled(element)) return; // block click if disabled
                     setTempKey(Math.random())
                     setQuestionObject({})
                     setDataVariableToggle(false)
@@ -1368,16 +1368,17 @@ const RegistrationStep = () => {
                   }}
                   type="button"
                   title="Edit Question"
-                  className={`btn btn-info btn_Edit${isSmartsetupDisabled(element) ? " disabled-in-smartsetup" : ""}`}
-                  disabled={isSmartsetupDisabled(element)}
+                  // className={`btn btn-info btn_Edit${isSmartsetupDisabled(element) ? " disabled-in-smartsetup" : ""}`}
+                  // disabled={isSmartsetupDisabled(element)}
+                  className={`btn btn-info btn_Edit${isSmartsetupDisabled(element)}`}
                   style={{
-                    cursor: isSmartsetupDisabled(element) ? "default" : "pointer",
-                    opacity: isSmartsetupDisabled(element) ? 0.5 : 1,
+                    cursor: isSmartsetupDisabled(element) ? "pointer" : "pointer",
+                    opacity: isSmartsetupDisabled(element) ? 1 : 1,
                   }}
                 >
                   <i className="fa fa-pencil-alt" style={{
-                    cursor: isSmartsetupDisabled(element) ? "default" : "pointer",
-                    opacity: isSmartsetupDisabled(element) ? 0.5 : 1,
+                    cursor: isSmartsetupDisabled(element) ? "pointer" : "pointer",
+                    opacity: isSmartsetupDisabled(element) ? 1 : 1,
                   }}></i>
                 </button>
 
