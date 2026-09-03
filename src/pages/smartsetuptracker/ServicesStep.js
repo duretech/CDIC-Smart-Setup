@@ -2425,11 +2425,11 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                           <td className="td-actions justify-content-center">
                                             <button
                                               onClick={(e) => {
-                                                if (isSmartsetupDisabled(dataElement)) {
-                                                  e.stopPropagation();
-                                                  e.preventDefault();
-                                                  return;
-                                                }
+                                                // if (isSmartsetupDisabled(dataElement)) {
+                                                //   e.stopPropagation();
+                                                //   e.preventDefault();
+                                                //   return;
+                                                // }
 
                                                 // ✅ FIX: Reset modal state FIRST
                                                 setDataVariableToggle(false);
@@ -2590,17 +2590,17 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                               type="button"
                                               title="Edit Question"
                                               className="btn btn-info btnEdit"
-                                              disabled={isSmartsetupDisabled(dataElement)}
+                                              //disabled={isSmartsetupDisabled(dataElement)}
                                               style={{
-                                                cursor: isSmartsetupDisabled(dataElement) ? "default" : "pointer",
-                                                opacity: isSmartsetupDisabled(dataElement) ? 0.5 : 1,
+                                                cursor: isSmartsetupDisabled(dataElement) ? "pointer" : "pointer",
+                                                opacity: isSmartsetupDisabled(dataElement) ? 1 : 1,
                                               }}
                                             >
                                               <i
                                                 className="fa fa-pencil-alt"
                                                 style={{
-                                                  cursor: isSmartsetupDisabled(dataElement) ? "default" : "pointer",
-                                                  opacity: isSmartsetupDisabled(dataElement) ? 0.5 : 1,
+                                                  cursor: isSmartsetupDisabled(dataElement) ? "pointer" : "pointer",
+                                                  opacity: isSmartsetupDisabled(dataElement) ? 1 : 1,
                                                 }}
                                               ></i>
                                             </button>
