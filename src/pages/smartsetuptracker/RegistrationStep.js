@@ -436,7 +436,7 @@ const RegistrationStep = () => {
     values.type = props.attributeRefType;
     let arrayHolder = attribuetArray
     let localeHolder = [...optionValuesLocaleArray]
-
+    
     Object.keys(localeHolder).map(lang => {
       // localeHolder[lang].map((local,idx) => {
       //     if(local.value == '')
@@ -678,7 +678,7 @@ const RegistrationStep = () => {
     const existingChildObject = (() => {
       for (const element of dependentArray) {
         const found = element.dependentdataelementnames?.find(
-          (c) => c.childdataelementname === values.name
+          (c) => c.childdataelementname === values.orignalname
         );
         if (found) return { ...found };
       }
@@ -687,47 +687,49 @@ const RegistrationStep = () => {
 
     // ✅ For new rule — never carry actionId (it belongs to old rule)
     const buildChildEntry = () => ({
-      childdataelementname: values.name,
+      childdataelementname: values.orignalname,
       ...(existingChildObject?.actionId && { actionId: existingChildObject.actionId }),
     });
 
     let tempDepentHolder = [...dependentArray];
-    console.log("tempDepentHolder ", tempDepentHolder)
+    
     const parentQuestionObj = values.parentQuestion
-      ? attribuetArray.find((el) => el.name === values.parentQuestion)
+      ? attribuetArray.find((el) => el.orignalname === values.parentQuestion)
       : null;
 
     if (parentQuestionObj) {
       // ✅ STEP A: Find existing rule for THIS child specifically
       const existingRuleForThisChild = dependentArray.find((dep) =>
         dep.dependentdataelementnames?.some(
-          (c) => c.childdataelementname === values.name
+          (c) => c.childdataelementname === values.orignalname
         )
       );
-
+      
       // ✅ STEP B: Remove child from whatever rule it currently belongs to
       tempDepentHolder = tempDepentHolder.map((element) => {
         const hasThisChild = element.dependentdataelementnames.some(
-          (c) => c.childdataelementname === values.name
+          (c) => c.childdataelementname === values.orignalname
         );
+        
         if (!hasThisChild) return element;
 
         const filtered = element.dependentdataelementnames.filter(
-          (c) => c.childdataelementname !== values.name
+          (c) => c.childdataelementname !== values.orignalname
         );
+        
         return {
           ...element,
           dependentdataelementnames: filtered,
           ...(filtered.length === 0 && { isDelete: true }),
         };
       });
-
+      
       // ✅ STEP C: Find rule with same parent + new matchingvalue to join
       // Join if: same parent + same matchingvalue (regardless of sibling count)
       // This handles "change back to original value" scenario correctly
       const targetGroupIdx = tempDepentHolder.findIndex(
         (el) =>
-          el.dataelementname === parentQuestionObj.name &&
+          el.dataelementname === parentQuestionObj.orignalname &&
           el.matchingvalue === values.dependentValue &&
           !el.isDelete
       );
@@ -735,8 +737,9 @@ const RegistrationStep = () => {
       if (targetGroupIdx !== -1) {
         // ✅ Rule exists with same parent + value — add child to it (no actionId for re-join)
         const alreadyExists = tempDepentHolder[targetGroupIdx].dependentdataelementnames.some(
-          (c) => c.childdataelementname === values.name
+          (c) => c.childdataelementname === values.orignalname
         );
+        
         if (!alreadyExists) {
           tempDepentHolder[targetGroupIdx] = {
             ...tempDepentHolder[targetGroupIdx],
@@ -750,7 +753,7 @@ const RegistrationStep = () => {
       } else {
         // ✅ No rule for this parent + value — create brand new one, no IDs
         tempDepentHolder.push({
-          dataelementname: parentQuestionObj.name,
+          dataelementname: parentQuestionObj.orignalname,
           matchingvalue: values.dependentValue,
           dependentdataelementnames: [
             buildChildEntry(),
@@ -761,12 +764,12 @@ const RegistrationStep = () => {
       // ✅ Parent removed — strip child immutably, mark rule deleted if empty
       tempDepentHolder = tempDepentHolder.map((element) => {
         const hasThisChild = element.dependentdataelementnames.some(
-          (c) => c.childdataelementname === values.name
+          (c) => c.childdataelementname === values.orignalname
         );
         if (!hasThisChild) return element;
 
         const filtered = element.dependentdataelementnames.filter(
-          (c) => c.childdataelementname !== values.name
+          (c) => c.childdataelementname !== values.orignalname
         );
         return {
           ...element,
@@ -780,6 +783,9 @@ const RegistrationStep = () => {
     setAttribuetArray(arrayHolder)
     setAttributeRenderKey(Math.random())
   }
+
+  const getNameByOriginalName = (originalName) => { const item = attribuetArray.find( (element) => element.orignalname === originalName ); return item?.name || originalName; };
+
   // Deleting a Question
   const handleDelete = (originalName) => {
     const indexToDelete = attribuetArray.findIndex(
@@ -819,7 +825,6 @@ const RegistrationStep = () => {
 
     //   return;
     // }
-
     // Dependency check
     const parentRule = dependentArray.find(
       rule => rule.dataelementname === originalName && rule.dependentdataelementnames.length > 0
@@ -831,7 +836,7 @@ const RegistrationStep = () => {
       )
     );
 
-
+    
     if ((parentRule && parentRule.dataelementname) || (childRule && childRule.dataelementname)) {
 
       let message = "";
@@ -839,7 +844,7 @@ const RegistrationStep = () => {
       // If question is parent
       if (parentRule) {
         const childList = parentRule.dependentdataelementnames
-          ?.map(c => c.childdataelementname)
+          ?.map(c => getNameByOriginalName(c.childdataelementname))
           .join(", ");
 
         message += `
@@ -852,7 +857,7 @@ const RegistrationStep = () => {
       if (childRule) {
         message += `
             <b>This question is dependent on:</b><br/>
-            <b>Parent Question:</b> ${childRule.dataelementname}<br/><br/>
+            <b>Parent Question:</b> ${getNameByOriginalName(childRule.dataelementname)}<br/><br/>
           `;
       }
 
@@ -2320,6 +2325,7 @@ const RegistrationStep = () => {
                           <Field name="parentQuestion">
                             {({ field, form }) => {
                               const currentQuestionName = isEditQuestion ? questionObject.name : null;
+
                               const isProgramPublished = storeState.user.isEdit;
 
                               const parentCandidates = attribuetArray.filter((el) => {
@@ -2344,9 +2350,9 @@ const RegistrationStep = () => {
                                     }}
                                   >
                                     <option value="">-</option>
-                                    {parentCandidates.map((el) => (
-                                      <option key={el.name} value={el.name}>
-                                        {el.name}
+                                    {parentCandidates.map((el,index) => (
+                                      <option key={el?.trackedEntityAttributeId || index} value={el.orignalname}>
+                                        {el?.name}
                                       </option>
                                     ))}
                                   </Form.Control>
@@ -2364,7 +2370,7 @@ const RegistrationStep = () => {
 
                                 if (!parentQuestionName) return null;
 
-                                const parentQuestion = attribuetArray.find(el => el.name === parentQuestionName);
+                                const parentQuestion = attribuetArray.find(el => el.orignalname === parentQuestionName);
 
                                 if (!parentQuestion) return null;
 

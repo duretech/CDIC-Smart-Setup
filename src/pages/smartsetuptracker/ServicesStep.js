@@ -1810,12 +1810,15 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
     }, 0);
   };
 
-  const handleDeleteQuestion = (stageIndex, dataElementOrignalName, sectionIndex, dataElement, e) => {
+  const getNameByOriginalName = (originalName,data) => { const item = data.find( (element) => element.orignalname === originalName ); return item?.name || originalName; };
+  
+  const handleDeleteQuestion = (stageIndex, dataElementOrignalName, sectionIndex, dataElement, e, alldataElments) => {
     if (isSmartsetupDisabled(dataElement)) {
       e.stopPropagation();
       e.preventDefault();
       return;
     }
+    
     // Dependency check
     // const dependentRule = stageDependentArray.find(rule =>
     //   rule.dataelementname === dataElement.name && rule.stagename == dataElement.stagename && 
@@ -1856,7 +1859,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
       child => child.childdataelementname === dataElement.name && rule.stagename == dataElement.stagename
     )
   );
-
+  
   if ((parentRule && parentRule.dataelementname) || (childRule && childRule.dataelementname)) {
 
     let message = "";
@@ -1864,7 +1867,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
     // If question is parent
     if (parentRule) {
       const childList = parentRule.dependentdataelementnames
-        ?.map(c => c.childdataelementname)
+        ?.map(c => getNameByOriginalName(c.childdataelementname,alldataElments))
         .join(", ");
 
       message += `
@@ -1877,7 +1880,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
       if (childRule) {
         message += `
           <b>This question is dependent on:</b><br/>
-          <b>Parent Question:</b> ${childRule.dataelementname}<br/><br/>
+          <b>Parent Question:</b> ${getNameByOriginalName(childRule.dataelementname,alldataElments)}<br/><br/>
         `;
       }
 
@@ -2607,7 +2610,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
 
                                             <button
                                               onClick={(e) =>
-                                                handleDeleteQuestion(stageIndex, dataElement.orignalname, sectionIndex, dataElement, e)
+                                                handleDeleteQuestion(stageIndex, dataElement.orignalname, sectionIndex, dataElement, e,stage.dataelements)
                                               }
                                               type="button"
                                               title="Remove Question"
@@ -2926,7 +2929,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
 
                                         <button
                                           onClick={(e) => {
-                                            handleDeleteQuestion(stageIndex, dataElement.orignalname, dataElement, e)
+                                            handleDeleteQuestion(stageIndex, dataElement.orignalname, dataElement, e,stage.dataelements)
                                           }}
                                           disabled={isSmartsetupDisabled(dataElement)}
                                           style={{
