@@ -2644,18 +2644,18 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                             <span title="Move Up">
                                               <i
                                                 onClick={() => {
-                                                  if (!isSmartsetupDisabled(dataElement) && elementIndex !== 0) {
+                                                  if (elementIndex !== 0) {
                                                     moveQuestion(stageIndex, dataElement.orignalname, "up");
                                                   }
                                                 }}
-                                                disabled={isSmartsetupDisabled(dataElement) || (elementIndex === 0) || section.name == "Medical Therapy"}
+                                                disabled={(elementIndex === 0) || section.name == "Medical Therapy"}
                                                 style={{
                                                   cursor:
-                                                    isSmartsetupDisabled(dataElement) || (elementIndex === 0) || section.name == "Medical Therapy"
+                                                   (elementIndex === 0) || section.name == "Medical Therapy"
                                                       ? "default"
                                                       : "pointer",
                                                   opacity:
-                                                    isSmartsetupDisabled(dataElement) || (elementIndex === 0) || section.name == "Medical Therapy"
+                                                   (elementIndex === 0) || section.name == "Medical Therapy"
                                                       ? 0.5
                                                       : 1,
                                                 }}
@@ -2666,20 +2666,17 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                               <i
                                                 style={{
                                                   cursor:
-                                                    isSmartsetupDisabled(dataElement) ||
                                                       elementIndex === section?.dataElements.length - 1 || section.name == "Medical Therapy"
                                                       ? "default"
                                                       : "pointer",
                                                   opacity:
-                                                    isSmartsetupDisabled(dataElement) ||
                                                       elementIndex === section?.dataElements.length - 1 || section.name == "Medical Therapy"
                                                       ? 0.5
                                                       : 1,
                                                 }}
-                                                disabled={isSmartsetupDisabled(dataElement) || section.name == "Medical Therapy"}
+                                                disabled={section.name == "Medical Therapy"}
                                                 onClick={() => {
                                                   if (
-                                                    !isSmartsetupDisabled(dataElement) &&
                                                     elementIndex !== section?.dataElements.length - 1
                                                   ) {
                                                     moveQuestion(stageIndex, dataElement.orignalname, "down");
