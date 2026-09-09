@@ -1431,38 +1431,37 @@ const RegistrationStep = () => {
                   <span
                     title="Move Up"
                     onClick={() => {
-                      if (!isSmartsetupDisabled(element) && idx !== 0) {
+                      if (idx !== 0) {
                         moveQuestion(element.orignalname, -1)
                       }
                     }}
                     style={{
-                      cursor: isSmartsetupDisabled(element) || idx === 0 ? "default" : "pointer",
-                      opacity: isSmartsetupDisabled(element) || idx === 0 ? 0.5 : 1,
+                      cursor: idx === 0 ? "default" : "pointer",
+                      opacity: idx === 0 ? 0.5 : 1,
                     }}
                   >
                     <i className="fas fa-long-arrow-alt-up" style={{
-                      cursor: isSmartsetupDisabled(element) || idx === 0 ? "default" : "pointer",
-                      opacity: isSmartsetupDisabled(element) || idx === 0 ? 0.5 : 1,
+                      cursor: idx === 0 ? "default" : "pointer",
+                      opacity: idx === 0 ? 0.5 : 1,
                     }}></i>
                   </span>
                   <span
                     title="Move Down"
                     onClick={() => {
                       if (
-                        !isSmartsetupDisabled(element) &&
                         idx !== attributes.length - 1
                       ) {
                         moveQuestion(element.orignalname, 1)
                       }
                     }}
                     style={{
-                      cursor: isSmartsetupDisabled(element) || idx === attributes.length - 1 ? "default" : "pointer",
-                      opacity: isSmartsetupDisabled(element) || idx === attributes.length - 1 ? 0.5 : 1,
+                      cursor: idx === attributes.length - 1 ? "default" : "pointer",
+                      opacity: idx === attributes.length - 1 ? 0.5 : 1,
                     }}
                   >
                     <i className="fas fa-long-arrow-alt-down" style={{
-                      cursor: isSmartsetupDisabled(element) || idx === attributes.length - 1 ? "default" : "pointer",
-                      opacity: isSmartsetupDisabled(element) || idx === attributes.length - 1 ? 0.5 : 1,
+                      cursor: idx === attributes.length - 1 ? "default" : "pointer",
+                      opacity: idx === attributes.length - 1 ? 0.5 : 1,
                     }}></i>
                   </span>
                 </td>
