@@ -209,6 +209,13 @@ const ServicesStep = () => {
       )
   }
 
+   const isHideField = (dataElement) => {
+    return Array.isArray(dataElement.attributesArray) &&
+      dataElement.attributesArray.some(
+        (attr) => attr.name === "hideField" && attr.value === "true"
+      )
+  }
+
   const getCoreTypeValue = (dataElement) => {
     if (Array.isArray(dataElement.attributesArray)) {
       const coreAttr = dataElement.attributesArray.find(
@@ -415,7 +422,7 @@ let tempArr = userTemplate.programstages.map((set, id) => ({
 
     // Clone and update programStageSections with new dataElements list
     const updatedProgramStageSections = programStageSections.map(section => {
-      if (section.description === selectedSection) {
+      if (section.description === selectedSection || section.name === selectedSection || section.displayName === selectedSection) {
         return { ...section, dataElements: options };
       }
       return section; // PRESERVE OTHER SECTIONS
@@ -2413,8 +2420,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                     </tr>
                                   </thead>
                                   <tbody className="formsbody">
-
-                                    {section?.dataElements && section.dataElements.length > 0 ? section.dataElements.map((element, elementIndex) => {
+                                    {section?.dataElements && section.dataElements.length > 0 ? section.dataElements.filter(ele => !ele?.description?.toLowerCase()?.includes("unique visit id")).map((element, elementIndex) => {
                                       const dataElement = stage.dataelements.find(de => de.orignalname == element.description);
                                       if (!dataElement || dataElement.isCheckboxOption) {
                                         return null;
