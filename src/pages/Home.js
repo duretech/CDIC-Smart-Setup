@@ -21,6 +21,7 @@ import {
   setLoader,
   setEditFlag,
   setUserTemplate,
+  setTranslations,
 } from "../redux/actions/userAction";
 import { setProgramDetails } from "../redux/actions/createProgramAction";
 import imgurl from "../assets/images/imgUrl";
@@ -35,8 +36,9 @@ import newformat from "../assets/data/newFormat.json";
 import axios from "axios";
 import { apiUrl } from "../util/urls";
 import { decryptData, encryptData } from "../component/AesEnc.js";
-
+import useCaseInsensitiveTranslation from "../hooks/useCaseInsensitiveTranslation.js";
 const Home = () => {
+  const { t } = useCaseInsensitiveTranslation();
   const [showModal, setShowModal] = useState(false);
   const storeState = useSelector((state) => state);
 
@@ -385,6 +387,43 @@ const Home = () => {
     });
   };
 
+  const loadTranslationsAndContinue = (res) => {
+  API.get("dataStore/translations/translations")
+      .then((translationRes) => {
+        if (translationRes.status === 200) {
+          // localStorage.setItem(
+          //   "translations",
+          //   JSON.stringify(translationRes.data)
+          // );
+
+          dispatch(setTranslations(translationRes.data));
+        }
+      })
+      .catch((error) => {
+        console.error("Translation API failed:", error);
+      })
+      .finally(() => {
+        // Existing login flow
+        if (
+          res.data.introduction &&
+          res.data.introduction === "Publish"
+        ) {
+          API.get(
+            "tracker/smartsetup/get/" +
+              res.data.organisationUnits[0].id
+          ).then((response) => {
+            dispatch(setEditFlag(true));
+            getProgramTemplate(response.data);
+          });
+        } else {
+          getProgramTemplate();
+          dispatch(setEditFlag(false));
+        }
+
+        dispatch(setUser(res.data));
+      });
+  };
+
   const loginSubmit = (values) => {
     dispatch(setLoader(true));
     const Authorization =
@@ -406,18 +445,19 @@ const Home = () => {
               res.data.introduction,
               storeState.user.inProgressPublish
             );
-            if (res.data.introduction && res.data.introduction === "Publish") {
-              API.get(
-                "tracker/smartsetup/get/" + res.data.organisationUnits[0].id
-              ).then((res) => {
-                dispatch(setEditFlag(true));
-                getProgramTemplate(res.data);
-              });
-            } else {
-              getProgramTemplate();
-              dispatch(setEditFlag(false));
-            }
-            dispatch(setUser(res.data));
+            // if (res.data.introduction && res.data.introduction === "Publish") {
+            //   API.get(
+            //     "tracker/smartsetup/get/" + res.data.organisationUnits[0].id
+            //   ).then((res) => {
+            //     dispatch(setEditFlag(true));
+            //     getProgramTemplate(res.data);
+            //   });
+            // } else {
+            //   getProgramTemplate();
+            //   dispatch(setEditFlag(false));
+            // }
+            // dispatch(setUser(res.data));
+            loadTranslationsAndContinue(res);
           } else {
             swal({
               title: "Not Authorized",
@@ -1130,7 +1170,7 @@ function showTokenFailureAlert() {
         <div className="row">
           <div className="col-6">
             <p className="footext">
-              Powered by{" "}
+              {t("Powered by")}{" "}
               <img
                 alt="durelogo"
                 className="fooimg"
@@ -1141,7 +1181,7 @@ function showTokenFailureAlert() {
           <div className="col-6">
             <div className="widthMaxContent ml-auto pt-2">
               <p className="footextcopy">
-                Copyright © 2020. All rights reserved
+                {t("Copyright")} © 2020. {t("All rights reserved")}
               </p>
             </div>
           </div>

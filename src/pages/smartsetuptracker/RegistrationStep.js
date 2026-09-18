@@ -12,12 +12,14 @@ import makeAnimated from 'react-select/animated';
 import Swal from "sweetalert2";
 import toast, { Toaster } from 'react-hot-toast';
 import _ from "underscore";
+import useCaseInsensitiveTranslation from "../../hooks/useCaseInsensitiveTranslation";
 
 const animatedComponents = makeAnimated();
 
 const disabledArray = ['Gender', 'UIC', 'Client type', 'First name', 'Phone number (permanent)', 'QR code', 'Others', 'Age', 'Surname']
 
 const RegistrationStep = () => {
+  const { t } = useCaseInsensitiveTranslation();
   const formRef = useRef(null);
   const dispatch = useDispatch();
   const storeState = useSelector((state) => state)
@@ -44,14 +46,14 @@ const RegistrationStep = () => {
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [unmappedCount, setUnmappedCount] = useState(0);
   const questionObjectSchema = Yup.object().shape({
-    name: Yup.string().required('Name is required'),
+    name: Yup.string().required(t('Name is required')),
     mandatory: Yup.string(),
-    attributeRefType: Yup.string().required('Attribute Type is required'),
+    attributeRefType: Yup.string().required(t('Attribute Type is required')),
     parentQuestion: Yup.string(),
     dependentValue: Yup.string(),
      lowRange: Yup.mixed().test(
         "range-validation",
-        "Lower Limit is required when Upper Limit is entered.",
+        t("Lower Limit is required when Upper Limit is entered."),
         function (value) {
           const { highRange } = this.parent;
     
@@ -70,7 +72,7 @@ const RegistrationStep = () => {
       highRange: Yup.mixed()
         .test(
           "range-validation",
-          "Upper Limit is required when Lower Limit is entered.",
+          t("Upper Limit is required when Lower Limit is entered."),
           function (value) {
             const { lowRange } = this.parent;
     
@@ -87,7 +89,7 @@ const RegistrationStep = () => {
         )
         .test(
           "greater-than-low",
-          "Upper Limit must be greater than Lower Limit.",
+          t("Upper Limit must be greater than Lower Limit."),
           function (value) {
             const { lowRange } = this.parent;
     
@@ -129,6 +131,62 @@ const RegistrationStep = () => {
   const onElementSelect = selectedOption => {
     setCurrentAttributeList(selectedOption)
   }
+
+  const getTranslatedLabels = (variable) => {
+    try{
+      if (localStorage.getItem("locale") == "en") {
+        let label = variable.languages.filter(
+          (tanslation) =>
+            tanslation.property == "NAME" &&
+            tanslation.locale == localStorage.getItem("locale")
+        );
+        if (label.length > 0) {
+          return label[0].value;
+        } else {
+          return variable.name
+            ? variable.name
+            : variable.orignalname
+        }
+      } else if (variable.languages && variable.languages.length > 0) {
+        let label = variable.languages.filter(
+          (tanslation) =>
+            tanslation.property == "NAME" &&
+            tanslation.locale == localStorage.getItem("locale")
+        );
+        if (label.length > 0) {
+          return label[0].value;
+        } else {
+        return variable.name
+            ? variable.name
+            : variable.orignalname
+        }
+      }
+      return variable.name
+            ? variable.name
+            : variable.orignalname
+    }catch(e){
+        return variable?.name
+    }
+  };
+
+  const getOptionTranslation = (option, translationOptions) => {
+      const optionData = translationOptions?.find(
+          item => item[option]
+      );
+
+      if (!optionData) {
+          return option;
+      }
+
+      const translation = optionData[option]?.find(
+          item =>
+              item.property === "NAME" &&
+              item.locale === localStorage.getItem("locale")
+      );
+
+      return translation?.value || option;
+  };
+
   const pushQuestionListToAttribute = () => {
     let arrayHolder = attribuetArray
     arrayHolder.push(...currentAttributeList)
@@ -254,7 +312,7 @@ const RegistrationStep = () => {
   // To add New Section
   const handleAddNewItem = (values) => {
     if (_.findIndex(programSections, { name: values.name }) != -1) {
-      toast.error('Error: Section With Same Name Already Exists',
+      toast.error(t('Error - Section With Same Name Already Exists'),
         {
           id: 'section-error',
           style: {
@@ -302,7 +360,7 @@ const RegistrationStep = () => {
       };
       dispatch(setUserTemplate(updatedUserTemplate));
 
-      toast.success('New Section Added Successfully',
+      toast.success(t('New Section Added Successfully'),
         {
           id: 'section-add-success',
           style: {
@@ -317,7 +375,7 @@ const RegistrationStep = () => {
 
   // Updated updateSectionConf function
   const updateSectionConf = (values) => {
-    toast.success('Section Configured Successfully!', {
+    toast.success(t('Section Configured Successfully')+'!', {
       id: 'section-success',
       style: { border: '1px solid #44546A', padding: '16px' },
     });
@@ -459,10 +517,10 @@ const RegistrationStep = () => {
 
       if (isDuplicateName) {
         Swal.fire({
-          title: 'Duplicate Name!',
-          text: 'A question with this name already exists. Please use a unique name.',
+          title: t('Duplicate Name')+"!",
+          text: t('A question with this name already exists. Please use a unique name')+'.',
           icon: 'error',
-          confirmButtonText: 'OK',
+          confirmButtonText: t('OK'),
           customClass: {
             confirmButton: "swal2-ok-btn",
           },
@@ -479,10 +537,10 @@ const RegistrationStep = () => {
 
       if (isDuplicateName) {
         Swal.fire({
-          title: 'Duplicate Name!',
-          text: 'A question with this name already exists. Please use a unique name.',
+          title: t('Duplicate Name')+"!",
+          text: t('A question with this name already exists. Please use a unique name')+'.',
           icon: 'error',
-          confirmButtonText: 'OK',
+          confirmButtonText: t('OK'),
           customClass: {
             confirmButton: "swal2-ok-btn",
           },
@@ -494,7 +552,7 @@ const RegistrationStep = () => {
 
     if (values.type == 'optionset') {
       if (optionsArray.length == 0) {
-        setOptionsError("At least one option is required.");
+        setOptionsError(t("At least one option is required."));
         return
       }
       if (optionsArray.length !== 0) {
@@ -505,7 +563,7 @@ const RegistrationStep = () => {
     }
     else if (values.type == 'checkbox') {
       if (optionsArray.length == 0) {
-        setOptionsError("At least one option is required.");
+        setOptionsError(t("At least one option is required."));
         return
       }
       if (optionsArray.length !== 0) {
@@ -633,10 +691,10 @@ const RegistrationStep = () => {
       })
 
       Swal.fire({
-        title: 'Update!',
-        text: 'Question Updated Successfully',
+        title: t('Update')+'!',
+        text: t('Question Updated Successfully'),
         icon: 'success',
-        confirmButtonText: 'OK',
+        confirmButtonText: t('OK'),
         customClass: {
           confirmButton: "swal2-ok-btn",
         },
@@ -664,10 +722,10 @@ const RegistrationStep = () => {
 
       arrayHolder.push(values)
       Swal.fire({
-        title: 'Add!',
-        text: 'New Question Added Successfully',
+        title: t('Add')+'!',
+        text: t('New Question Added Successfully'),
         icon: 'success',
-        confirmButtonText: 'OK',
+        confirmButtonText: t('OK'),
         customClass: {
           confirmButton: "swal2-ok-btn",
         },
@@ -848,27 +906,27 @@ const RegistrationStep = () => {
           .join(", ");
 
         message += `
-            <b>This question is a parent dependency.</b><br/>
-            <b>Child Questions:</b> ${childList || "None"}<br/><br/>
+            <b>${t("This question is a parent dependency")}.</b><br/>
+            <b>${t("Child Questions")}:</b> ${childList || "None"}<br/><br/>
           `;
       }
 
       // If question is child
       if (childRule) {
         message += `
-            <b>This question is dependent on:</b><br/>
-            <b>Parent Question:</b> ${getNameByOriginalName(childRule.dataelementname)}<br/><br/>
+            <b>${t("This question is dependent on")}:</b><br/>
+            <b>${t("Parent Question")}:</b> ${getNameByOriginalName(childRule.dataelementname)}<br/><br/>
           `;
       }
 
       Swal.fire({
-        title: "Cannot Remove Question",
+        title: t("Cannot Remove Question"),
         html: `
           ${message}
-          Please unmap the dependency first.
+          ${("Please unmap the dependency first")}.
         `,
         icon: "warning",
-        confirmButtonText: "OK",
+        confirmButtonText: t("OK"),
         customClass: {
           confirmButton: "swal2-ok-btn",
         },
@@ -878,12 +936,12 @@ const RegistrationStep = () => {
     }
 
     Swal.fire({
-      title: 'Are you sure?',
+      title: t('Are you sure')+'?',
       //text: "Once this question is deleted, it cannot be restored!",
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonText: 'Yes, remove it!',
-      cancelButtonText: 'Cancel',
+      confirmButtonText: t('Yes, remove it')+'!',
+      cancelButtonText: t('Cancel'),
       customClass: {
         confirmButton: 'swal2-confirm-btn',
         cancelButton: 'swal2-cancel-btn',
@@ -931,10 +989,10 @@ const RegistrationStep = () => {
         dispatch(setUserTemplate({ ...userTemplate }));
 
         Swal.fire({
-          title: 'Removed!',
-          text: 'The question has been successfully removed from section.',
+          title: t('Removed')+'!',
+          text: t('The question has been successfully removed from section')+'.',
           icon: 'success',
-          confirmButtonText: 'OK',
+          confirmButtonText: t('OK'),
           customClass: {
             confirmButton: "swal2-ok-btn",
           },
@@ -942,10 +1000,10 @@ const RegistrationStep = () => {
       } else if (result.dismiss === Swal.DismissReason.cancel) {
         // Action canceled by the user
         Swal.fire({
-          title: 'Cancelled',
-          text: 'The question was not removed.',
+          title: t('Cancelled'),
+          text: t('The question was not removed')+'.',
           icon: 'info',
-          confirmButtonText: 'OK',
+          confirmButtonText: t('OK'),
           customClass: {
             confirmButton: "swal2-ok-btn",
           },
@@ -1068,10 +1126,10 @@ const RegistrationStep = () => {
     if (hasAttributes) {
       // Show warning if section is not empty
       Swal.fire({
-        title: 'Cannot Delete Section',
-        text: 'Please make sure the section is empty before deleting. Remove all questions from this section first.',
+        title: t('Cannot Delete Section'),
+        text: t('Please make sure the section is empty before deleting. Remove all questions from this section first')+'.',
         icon: 'warning',
-        confirmButtonText: 'OK',
+        confirmButtonText: t('OK'),
         customClass: {
           confirmButton: 'swal2-ok-btn',
         },
@@ -1081,12 +1139,12 @@ const RegistrationStep = () => {
 
     // If section is empty, show confirmation dialog
     Swal.fire({
-      title: 'Are you sure?',
-      text: `Do you want to delete the section "${sectionName}"?`,
+      title: t('Are you sure')+'?',
+      text: `${t("Do you want to delete the section")} "${sectionName}"?`,
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonText: 'Yes, delete it!',
-      cancelButtonText: 'Cancel',
+      confirmButtonText: t('Yes, delete it')+'!',
+      cancelButtonText: t('Cancel'),
       customClass: {
         confirmButton: 'swal2-confirm-btn',
         cancelButton: 'swal2-cancel-btn',
@@ -1112,10 +1170,10 @@ const RegistrationStep = () => {
 
         // Show success message
         Swal.fire({
-          title: 'Deleted!',
-          text: 'The section has been successfully deleted.',
+          title: t('Deleted')+'!',
+          text: t('The section has been successfully deleted')+'.',
           icon: 'success',
-          confirmButtonText: 'OK',
+          confirmButtonText: t('OK'),
           customClass: {
             confirmButton: 'swal2-ok-btn',
           },
@@ -1179,9 +1237,9 @@ const RegistrationStep = () => {
               reverseOrder={false}
             />
             <tr className="" key={`elm2${idx}${element.orignalname}`}>
-              <td>{element.name}</td>
-              <td>{element.type}</td>
-              <td>{element.mandatory == 'true' || element.mandatory == true ? 'Yes' : 'No'}</td>
+              <td>{getTranslatedLabels(element)}</td>
+              <td>{t(element.type)}</td>
+              <td>{element.mandatory == 'true' || element.mandatory == true ? t('Yes') : t('No')}</td>
               <td className="td-actions">
                 <input
                   onChange={(e) => {
@@ -1234,7 +1292,7 @@ const RegistrationStep = () => {
                   }}
                 />
               </td>
-              <td>{getCoreTypeValue(element)}</td>
+              <td>{t(getCoreTypeValue(element))}</td>
 
 
               <td className="td-actions justify-content-center text-center">
@@ -1371,7 +1429,7 @@ const RegistrationStep = () => {
                     setRenderSectionToggle(false);
                   }}
                   type="button"
-                  title="Edit Question"
+                  title={t("Edit Question")}
                   // className={`btn btn-info btn_Edit${isSmartsetupDisabled(element) ? " disabled-in-smartsetup" : ""}`}
                   // disabled={isSmartsetupDisabled(element)}
                   className={`btn btn-info btn_Edit${isSmartsetupDisabled(element)}`}
@@ -1401,7 +1459,7 @@ const RegistrationStep = () => {
                     handleDelete(element.orignalname)
                   }}
                   type="button"
-                  title={sectionKey ? sectionKey.includes("unmapped") ? "Remove Question" : "Delete Question" : "Delete Question"}
+                  title={sectionKey ? sectionKey.includes("unmapped") ? t("Remove Question") : t("Delete Question") : t("Remove Question")}
                   //className={`btn btn-danger btn_Edit${isSmartsetupDisabled(element) ? " disabled-in-smartsetup" : disabledArray.includes(element.name) ? " disabled" : ""}`}
                   className={
                     sectionKey?.includes("unmapped")
@@ -1429,7 +1487,7 @@ const RegistrationStep = () => {
                 <> </> :
                 <td className="text-center sequence-column">
                   <span
-                    title="Move Up"
+                    title={t("Move Up")}
                     onClick={() => {
                       if (idx !== 0) {
                         moveQuestion(element.orignalname, -1)
@@ -1446,7 +1504,7 @@ const RegistrationStep = () => {
                     }}></i>
                   </span>
                   <span
-                    title="Move Down"
+                    title={t("Move Down")}
                     onClick={() => {
                       if (
                         idx !== attributes.length - 1
@@ -1504,21 +1562,21 @@ const RegistrationStep = () => {
                 eventKey={section.name.toString()}
               >
                 <i className={`fas mr-2 ${defaultActiveKey == section.name ? "fa-minus" : "fa-plus"}`}></i>
-                <span>{section.name}</span>
+                <span>{t(section.name)}</span>
               </Accordion.Toggle>
 
               <div style={{ display: 'flex', gap: '5px', alignItems: 'center' }}>
                 {sectionIndex !== 0 && (
-                  <span onClick={() => handleMoveSection(section.name, 'up')} style={{ cursor: 'pointer' }} title="Move Section Up">
+                  <span onClick={() => handleMoveSection(section.name, 'up')} style={{ cursor: 'pointer' }} title={t("Move Section Up")}>
                     <i aria-hidden="true" className="fas fa-long-arrow-alt-up"></i>
                   </span>
                 )}
                 {sectionIndex !== (programSections.length - 1) && (
-                  <span onClick={() => handleMoveSection(section.name, 'down')} style={{ cursor: 'pointer' }} title="Move Section Down">
+                  <span onClick={() => handleMoveSection(section.name, 'down')} style={{ cursor: 'pointer' }} title={t("Move Section Down")}>
                     <i aria-hidden="true" className="fas fa-long-arrow-alt-down"></i>
                   </span>
                 )}
-                <span onClick={() => handleDeleteSection(section.name)} style={{ cursor: 'pointer' }} title="Delete Section">
+                <span onClick={() => handleDeleteSection(section.name)} style={{ cursor: 'pointer' }} title={t("Delete Section")}>
                   <i aria-hidden="true" className="fa fa-trash"></i>
                 </span>
               </div>
@@ -1530,14 +1588,14 @@ const RegistrationStep = () => {
                   <table className="table ss table-hover" id="programserviceTBL">
                     <thead>
                       <tr>
-                        <th width="25%">Questions</th>
-                        <th>Type</th>
-                        <th>Mandatory</th>
-                        <th>Display In Line List</th>
-                        <th>Searchable</th>
-                        <th>Core Type</th>
-                        <th className="text-center">Actions</th>
-                        <th className="text-center">Sequence</th>
+                        <th width="25%">{t("Questions")}</th>
+                        <th>{t("Type")}</th>
+                        <th>{t("Mandatory")}</th>
+                        <th>{t("Display In Line Lis")}t</th>
+                        <th>{t("Searchable")}</th>
+                        <th>{t("Core Type")}</th>
+                        <th className="text-center">{t("Actions")}</th>
+                        <th className="text-center">{t("Sequence")}</th>
                       </tr>
                     </thead>
                     <tbody className="formsbody">
@@ -1546,7 +1604,7 @@ const RegistrationStep = () => {
                       ) : (
                         <tr>
                           <td colSpan={7} className="text-center py-4">
-                            No questions configured for this section
+                            {t("No questions configured for this section")}
                           </td>
                         </tr>
                       )}
@@ -1593,7 +1651,7 @@ const RegistrationStep = () => {
                 eventKey="unmapped"
               >
                 <i className={`fas mr-2 ${defaultActiveKey == "unmapped" ? "fa-minus" : "fa-plus"}`}></i>
-                <span>Unmapped Questions </span>
+                <span>{t("Unmapped Questions")} </span>
               </Accordion.Toggle>
             </Card.Header>
             <Accordion.Collapse eventKey="unmapped">
@@ -1603,13 +1661,13 @@ const RegistrationStep = () => {
                     <table className="table ss table-hover" id="programserviceTBL">
                       <thead>
                         <tr>
-                          <th width="25%">Questions</th>
-                          <th>Type</th>
-                          <th>Mandatory</th>
-                          <th>Display In Line List</th>
-                          <th>Searchable</th>
-                          <th>Core Type</th>
-                          <th className="text-center">Actions</th>
+                          <th width="25%">{t("Questions")}</th>
+                          <th>{t("Type")}</th>
+                          <th>{t("Mandatory")}</th>
+                          <th>{t("Display In Line List")}</th>
+                          <th>{t("Searchable")}</th>
+                          <th>{t("Core Type")}</th>
+                          <th className="text-center">{t("Actions")}</th>
                           {/* <th className="text-center">Sequence</th> */}
                         </tr>
                       </thead>
@@ -1620,7 +1678,7 @@ const RegistrationStep = () => {
                   </div>
                 ) : (
                   <div className="text-center p-4">
-                    <p>All questions have been mapped to sections.</p>
+                    <p>{t("All questions have been mapped to sections")}.</p>
                   </div>
                 )}
               </Card.Body>
@@ -1640,7 +1698,7 @@ const RegistrationStep = () => {
       /> */}
       <div className="row pt-1">
         <div className="col-12 bnBtn">
-          <button tabIndex="-1" type="button" className="btn wizard-btnb  ml-3" onClick={() => dispatch(setActiveTab('step1'))} >Back</button>
+          <button tabIndex="-1" type="button" className="btn wizard-btnb  ml-3" onClick={() => dispatch(setActiveTab('step1'))} >{t("Back")}</button>
           <div>
             {storeState.user.isEdit ?
               <button tabIndex="-1" type="button" className="btn wizard-btnb  mr-2"
@@ -1671,7 +1729,7 @@ const RegistrationStep = () => {
                   setDeleteVariableToggle(false);
                   setIsEditQuestion(false);
                 }}
-              >Add New Question</button>
+              >{t("Add New Question")}</button>
               : <></>}
             {/* {storeState.user.isEdit ? <button tabIndex="-1" type="button" className="btn wizard-btnb  mr-2"
               onClick={() => {
@@ -1696,7 +1754,7 @@ const RegistrationStep = () => {
                   setSelectedSection({})
                   setSelectedOptions({})
                   // setRenderMobileViewToggle((prev) => !prev)
-                }} >Add & Configure Sections</button>
+                }} >{t("Add & Configure Sections")}</button>
               : <></>}
             {/* Hiding Show Preview functionality  */}
             {/* <button tabIndex="-1" type="button" className="btn wizard-btnb  mr-2"
@@ -1715,7 +1773,7 @@ const RegistrationStep = () => {
               tempHolder['programSections'] = programSections;
               dispatch(setUserTemplate(userTemplate))
               dispatch(setActiveTab('step3'))
-            }} >Next
+            }} >{t("Next")}
             </button>
           </div>
         </div>
@@ -1727,7 +1785,7 @@ const RegistrationStep = () => {
             <Card.Header className="regcardheader d-flex justify-content-between">
               <span>
 
-                Registration
+                {t("Registration")}
               </span>
               <span>
                 {/* Hiding Add from deleted list functionality  */}
@@ -1828,7 +1886,7 @@ const RegistrationStep = () => {
                 return (
                   <FForm className="">
                     <Card>
-                      <Card.Header className="regcardheader">{isEditQuestion ? "Edit Question" : "Add Question"}
+                      <Card.Header className="regcardheader">{isEditQuestion ? t("Edit Question") : t("Add Question")}
                         <span className="closesign" onClick={() => setDataVariableToggle(false)}><i aria-hidden="true" className="fa fa-times"></i></span>
                       </Card.Header>
                       <Card.Body className="regtabbody">
@@ -1838,7 +1896,7 @@ const RegistrationStep = () => {
                           style={{ marginTop: '10px' }}
                         >
                           {userInputs.languages.map((language, idx) => {
-                            return <Tab key={`elm4` + idx} eventKey={language.value} title={language.label} style={{ marginTop: '15px', padding: '10px' }}>
+                            return <Tab key={`elm4` + idx} eventKey={language.value} title={t(language.label)} style={{ marginTop: '15px', padding: '10px' }}>
                               <Form.Group controlId="formBasicEmail">
                                 {idx == 0 ?
                                   <>
@@ -1846,11 +1904,11 @@ const RegistrationStep = () => {
                                       {({ field, meta }) => {
                                         return (
                                           <>
-                                            <Form.Label className="label">* Name</Form.Label>
+                                            <Form.Label className="label">* {t("Name")}</Form.Label>
                                             <input
                                               type='text'
                                               className='form-control'
-                                              placeholder="Name"
+                                              placeholder={t("Name")}
                                               {...field}
                                             />
                                           </>
@@ -1863,7 +1921,7 @@ const RegistrationStep = () => {
                                     />
                                   </> :
                                   <>
-                                    <Form.Label className="label">* Name</Form.Label>
+                                    <Form.Label className="label">* {t("Name")}</Form.Label>
                                     <input
                                       onChange={(e) => {
                                         let langArr = languagesArray
@@ -1877,7 +1935,7 @@ const RegistrationStep = () => {
                                       value={languagesArray[idx].value}
                                       type='text'
                                       className='form-control'
-                                      placeholder="Name"
+                                      placeholder={t("Name")}
                                     />
                                   </>}
                               </Form.Group>
@@ -1888,7 +1946,7 @@ const RegistrationStep = () => {
                                       {({ field, meta }) => {
                                         return (
                                           <>
-                                            <Form.Label className="label">* Select Type</Form.Label>
+                                            <Form.Label className="label">* {t("Select Type")}</Form.Label>
                                             <select
                                               type='text'
                                               className='form-control'
@@ -1904,11 +1962,11 @@ const RegistrationStep = () => {
                                                 }
                                               }}
                                             >
-                                              <option value="">Select Type</option>
-                                              <option value="text">Text</option>
-                                              <option value="optionset">Option List</option>
-                                              <option value="number">Number</option>
-                                              <option value="date">Date</option>
+                                              <option value="">{t("Select Type")}</option>
+                                              <option value="text">{t("Text")}</option>
+                                              <option value="optionset">{t("Option List")}</option>
+                                              <option value="number">{t("Number")}</option>
+                                              <option value="date">{t("Date")}</option>
                                               {/* <option value="checkbox">Checkbox Options</option> */}
                                             </select>
 
@@ -1928,7 +1986,7 @@ const RegistrationStep = () => {
                               {
                                 (formRef.current != null && (formRef.current.values.attributeRefType == 'optionset' || formRef.current.values.attributeRefType == 'checkbox')) ?
                                   <>
-                                    <p>Option list</p>
+                                    <p>{t("Option list")}</p>
                                     {optionsArray.map((el, id) => {
                                       if (idx === 0) {
                                         return (
@@ -2059,7 +2117,7 @@ const RegistrationStep = () => {
                                             }}
                                             className="addbtn btn-sm"
                                           >
-                                            Add Options
+                                            {t("Add Options")}
                                           </Button>
 
                                           {/* Display error message if optionsError is set */}
@@ -2080,7 +2138,7 @@ const RegistrationStep = () => {
                             {({ field, meta }) => {
                               return (
                                 <>
-                                  <Form.Label className="label">* Mandatory</Form.Label>
+                                  <Form.Label className="label">* {t("Mandatory")}</Form.Label>
                                   <div className="radio-item">
                                     <input
                                       {...field}
@@ -2094,7 +2152,7 @@ const RegistrationStep = () => {
                                         setQuestionObject(temp)
                                       }}
                                     />
-                                    <label htmlFor="true">Yes</label>
+                                    <label htmlFor="true">{t("Yes")}</label>
                                   </div>
 
                                   <div className="radio-item">
@@ -2110,7 +2168,7 @@ const RegistrationStep = () => {
                                         setQuestionObject(temp)
                                       }}
                                     />
-                                    <label htmlFor="false">No</label>
+                                    <label htmlFor="false">{t("No")}</label>
                                   </div>
                                 </>
                               )
@@ -2125,7 +2183,7 @@ const RegistrationStep = () => {
                         {formRef.current !== null &&
                           formRef.current.values.attributeRefType === "number" && (
                             <Form.Group>
-                              <Form.Label className="label">Set Lower/Upper Limit</Form.Label>
+                              <Form.Label className="label">{t("Set Lower/Upper Limit")}</Form.Label>
 
                               <div className="row">
 
@@ -2150,7 +2208,7 @@ const RegistrationStep = () => {
                                         highRange !== undefined &&
                                         highRange !== ""
                                       ) {
-                                        return "Lower Limit is required.";
+                                        return t("Lower Limit is required.");
                                       }
 
                                       // Lower Limit entered but Upper Limit empty
@@ -2159,12 +2217,12 @@ const RegistrationStep = () => {
                                         value !== "" &&
                                         (highRange === undefined || highRange === "")
                                       ) {
-                                        return "Upper Limit is required.";
+                                        return t("Upper Limit is required.");
                                       }
 
                                       // Both entered - High must be greater than Low
                                       if (Number(highRange) <= Number(value)) {
-                                        return "Lower Limit must be less than Upper Limit.";
+                                        return t("Lower Limit must be less than Upper Limit.");
                                       }
 
                                       return undefined;
@@ -2173,13 +2231,13 @@ const RegistrationStep = () => {
                                     {({ field, meta }) => (
                                       <>
                                       {console.log("field ",field,questionObject)}
-                                        <Form.Label className="label">Lower Limit</Form.Label>
+                                        <Form.Label className="label">{t("Lower Limit")}</Form.Label>
 
                                         <Form.Control
                                           {...field}
                                           type="number"
                                           step="any"
-                                          placeholder="Lower Limit"
+                                          placeholder={t("Lower Limit")}
                                           isInvalid={meta.touched && !!meta.error}
                                           onChange={(e) => {
                                             field.onChange(e);
@@ -2222,7 +2280,7 @@ const RegistrationStep = () => {
                                         lowRange !== undefined &&
                                         lowRange !== ""
                                       ) {
-                                        return "Upper Limit is required.";
+                                        return t("Upper Limit is required.");
                                       }
 
                                       // Upper Limit entered but Lower Limit empty
@@ -2231,12 +2289,12 @@ const RegistrationStep = () => {
                                         value !== "" &&
                                         (lowRange === undefined || lowRange === "")
                                       ) {
-                                        return "Lower Limit is required.";
+                                        return t("Lower Limit is required.");
                                       }
 
                                       // Both entered - High must be greater than Low
                                       if (Number(value) <= Number(lowRange)) {
-                                        return "Upper Limit must be greater than Lower Limit.";
+                                        return t("Upper Limit must be greater than Lower Limit.");
                                       }
 
                                       return undefined;
@@ -2244,13 +2302,13 @@ const RegistrationStep = () => {
                                   >
                                     {({ field, meta }) => (
                                       <>
-                                        <Form.Label className="label">Upper Limit</Form.Label>
+                                        <Form.Label className="label">{t("Upper Limit")}</Form.Label>
 
                                         <Form.Control
                                           {...field}
                                           type="number"
                                           step="any"
-                                          placeholder="Upper Limit"
+                                          placeholder={t("Upper Limit")}
                                           isInvalid={meta.touched && !!meta.error}
                                           onChange={(e) => {
                                             field.onChange(e);
@@ -2280,7 +2338,7 @@ const RegistrationStep = () => {
                                   <div className="row mt-3" style={{marginLeft: "0px"}}>
                                     <div className="col-md-12">
                                       <Form.Label className="label">
-                                        Validation Type
+                                        {t("Validation Type")}
                                       </Form.Label>
 
                                       <Field name="rangeValidation">
@@ -2334,10 +2392,10 @@ const RegistrationStep = () => {
                                 const hasValidId = isProgramPublished ? !!el.trackedEntityAttributeId : true;
                                 return isValidType && notCheckboxOption && notSelf && hasValidId;
                               });
-
+                              
                               return (
                                 <>
-                                  <Form.Label className="label">Parent question</Form.Label>
+                                  <Form.Label className="label">{t("Parent question")}</Form.Label>
                                   <Form.Control
                                     as="select"
                                     name="parentQuestion"
@@ -2351,7 +2409,7 @@ const RegistrationStep = () => {
                                     <option value="">-</option>
                                     {parentCandidates.map((el,index) => (
                                       <option key={el?.trackedEntityAttributeId || index} value={el.orignalname}>
-                                        {el?.name}
+                                        {getTranslatedLabels(el)}
                                       </option>
                                     ))}
                                   </Form.Control>
@@ -2379,10 +2437,10 @@ const RegistrationStep = () => {
                                 } else if (parentQuestion.type === 'checkbox' || parentQuestion.attributeRefType === 'checkbox') {
                                   optionsList = parentQuestion.checkboxoption || [];
                                 }
-
+                                
                                 return (
                                   <>
-                                    <Form.Label className="label">Dependent Value</Form.Label>
+                                    <Form.Label className="label">{t("Dependent Value")}</Form.Label>
                                     <Form.Control
                                       as="select"
                                       name="dependentValue"
@@ -2394,13 +2452,13 @@ const RegistrationStep = () => {
                                       <option value="">-</option>
                                       {optionsList.map((option, idx) => (
                                         <option key={`${option}-${idx}`} value={option}>
-                                          {option}
+                                          {getOptionTranslation(option,parentQuestion?.optionvaluesLocale || [])}
                                         </option>
                                       ))}
                                     </Form.Control>
                                     {isSubmitDisabled && (
                                       <Form.Text style={{ color: "red", fontSize: 12 }}>
-                                        Dependent Value is required when a Parent Question is selected.
+                                        {t("Dependent Value is required when a Parent Question is selected")}.
                                       </Form.Text>
                                     )}
                                   </>
@@ -2433,7 +2491,7 @@ const RegistrationStep = () => {
           deleteVariableToggle ?
             <div className=" ml-3 right">
               <Card>
-                <Card.Header className="regcardheader">Deleted Questions List
+                <Card.Header className="regcardheader">{t("Deleted Questions List")}
                   <span className="closesign" onClick={() => setDeleteVariableToggle(false)}><i aria-hidden="true" className="fa fa-times"></i></span>
                 </Card.Header>
                 <Card.Body className="regtabbody">
@@ -2474,7 +2532,7 @@ const RegistrationStep = () => {
                   {({ errors, touched }) => (
                     <FForm className="">
                       <Card>
-                        <Card.Header className="regcardheader">Add / Configure Section
+                        <Card.Header className="regcardheader">{t("Add / Configure Section")}
                           <span className="closesign"
                             onClick={() => {
                               setRenderSectionToggle(false)
@@ -2490,15 +2548,15 @@ const RegistrationStep = () => {
                               setRenderSectionToggle((prev) => !prev)
                               setaddNewSectionToggle(false)
                             }
-                            }>Configure Section</button>
+                            }>{t("Configure Section")}</button>
                           </div>
                           <Form.Group>
                             <Field name='name'>
                               {({ field, meta }) => {
                                 return (
                                   <>
-                                    <Form.Label className="label">* Enter Section Name</Form.Label>
-                                    <input type="text" className='form-control' required placeholder="Enter Section Name" {...field} ></input>
+                                    <Form.Label className="label">* {t("Enter Section Name")}</Form.Label>
+                                    <input type="text" className='form-control' required placeholder={t("Enter Section Name")} {...field} ></input>
                                     {/* <select
                                       type='text'
                                       className='form-control'
@@ -2544,7 +2602,7 @@ const RegistrationStep = () => {
                             />
                           </Form.Group> */}
                           <div>
-                            <Button type="submit" className="addbtn"> Add Section</Button>
+                            <Button type="submit" className="addbtn"> {t("Add Section")}</Button>
                           </div>
                         </Card.Body>
                       </Card>
@@ -2572,7 +2630,7 @@ const RegistrationStep = () => {
                   {({ errors, touched }) => (
                     <FForm className="">
                       <Card>
-                        <Card.Header className="regcardheader">Add / Configure Section
+                        <Card.Header className="regcardheader">{t("Add / Configure Section")}
                           <span className="closesign" onClick={() => setRenderSectionToggle(false)}><i aria-hidden="true" className="fa fa-times"></i></span>
                         </Card.Header>
                         <Card.Body className="regtabbody">
@@ -2582,14 +2640,14 @@ const RegistrationStep = () => {
                               setaddNewSectionToggle((prev) => !prev)
                               setRenderSectionToggle(false)
                             }
-                            }>Add New Section</button>
+                            }>{t("Add New Section")}</button>
                           </div>
                           <Form.Group>
                             <Field name='section_name'>
                               {({ field, meta }) => {
                                 return (
                                   <>
-                                    <Form.Label className="label">* Select Section Name</Form.Label>
+                                    <Form.Label className="label">* {t("Select Section Name")}</Form.Label>
                                     <select
                                       type='text'
                                       className='form-control'
@@ -2597,7 +2655,7 @@ const RegistrationStep = () => {
                                       {...field}
                                       onChange={handleSectionChange}
                                     >
-                                      <option value="">Select Section</option>
+                                      <option value="">{t("Select Section")}</option>
                                       {programSections.filter(section => section.id).map(section => {
                                         return <option value={section.name}>{section.name}</option>
                                       })}
@@ -2617,7 +2675,7 @@ const RegistrationStep = () => {
                               {({ field, meta }) => {
                                 return (
                                   <>
-                                    <Form.Label className="label">Select Questions</Form.Label>
+                                    <Form.Label className="label">{t("Select Questions")}</Form.Label>
                                     <Select
                                       className="basic-multi-select"
                                       classNamePrefix="select"
@@ -2641,7 +2699,7 @@ const RegistrationStep = () => {
                             />
                           </Form.Group>
                           <div>
-                            <Button type="submit" className="addbtn"> Update</Button>
+                            <Button type="submit" className="addbtn"> {t("Update")}</Button>
                           </div>
                         </Card.Body>
                       </Card>
@@ -2760,7 +2818,7 @@ const RegistrationStep = () => {
       </div>
       <div className="row pt-1 mb-4">
         <div className="col-12 bnBtn">
-          <button tabIndex="-1" type="button" className="btn wizard-btnb  ml-3" onClick={() => dispatch(setActiveTab('step1'))}>Back</button>
+          <button tabIndex="-1" type="button" className="btn wizard-btnb  ml-3" onClick={() => dispatch(setActiveTab('step1'))}>{t("Back")}</button>
           <button tabIndex="-1" type="button" className="btn wizard-btnn  mr-3" onClick={() => {
             let tempHolder = userTemplate
             tempHolder['attributedependentquestions'] = dependentArray;
@@ -2768,7 +2826,7 @@ const RegistrationStep = () => {
             tempHolder['programSections'] = programSections;
             dispatch(setUserTemplate(userTemplate))
             dispatch(setActiveTab('step3'))
-          }} >Next
+          }} >{t("Next")}
           </button>
         </div>
       </div>

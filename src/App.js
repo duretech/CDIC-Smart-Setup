@@ -6,6 +6,7 @@ import {
   Route,
   HashRouter
 } from "react-router-dom";
+import {useEffect} from 'react'
 import { useSelector } from 'react-redux';
 import ProtectedRoute from './component/ProtectedRoute';
 import Home from './pages/Home';
@@ -32,6 +33,7 @@ import DataLog from './pages/datalog/DataLog'
 import LandingPage from './pages/LandingPage';
 import RoleManagement from './pages/smartsetuptracker/RoleManagement';
 import toast, { Toaster } from 'react-hot-toast';
+import i18n from "./i18n";
 
 function App() {
 
@@ -54,6 +56,26 @@ function App() {
       display: block; /* show */
       `}
   `;
+
+  const translations = storeState?.translation?.translations
+  //console.log("translations ",translations,storeState)
+
+  useEffect(() => {
+      if (!translations) return;
+
+      Object.keys(translations).forEach((locale) => {
+          i18n.addResourceBundle(
+              locale,
+              "translation",
+              translations[locale]?.translation || {},
+              true,
+              true
+          );
+      });
+
+      //i18n.changeLanguage(i18n.language);
+  }, [translations]);
+  
   return (
     <Router basename="/smartsetupv2">
       <Toaster

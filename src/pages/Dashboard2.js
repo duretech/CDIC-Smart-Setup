@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { Card, Nav, Navbar, Tab, Modal, Container, Row, Col, Button, Form, InputGroup } from 'react-bootstrap';
+import { Card, Nav, Navbar, Tab, Modal, Container, Row, Col, Button, Form, InputGroup, Dropdown } from 'react-bootstrap';
 
 import { useHistory } from "react-router-dom";
 //redux
@@ -18,8 +18,11 @@ import WorkflowStep from './smartsetuptracker/WorkflowStep';
 import imgurl from '../assets/images/imgUrl';
 import API from "../util";
 import RoleManagement from './smartsetuptracker/RoleManagement';
+import i18n from "../i18n";
+import useCaseInsensitiveTranslation from '../hooks/useCaseInsensitiveTranslation';
 
 const Dashboard2 = () => {
+    const { t } = useCaseInsensitiveTranslation();
     const history = useHistory();
     const dispatch = useDispatch();
     const [validSteps, setValidSteps] = useState({ "step1": false, "step2": false, "step3": false, "step4": false, "step5": false })
@@ -27,7 +30,21 @@ const Dashboard2 = () => {
     const storeState = useSelector((state) => state)
     const registryUrl = baseUrl && baseName ? baseUrl + baseName : "https://example.com/registry"; // Replace with your actual link
     const adminModuleUrl = baseUrl && adminModuleName ? baseUrl + adminModuleName : "https://example.com/admin"; // Replace with your actual link
+    const [selectedLanguage, setSelectedLanguage] = useState(
+        localStorage.getItem("locale") || "en"
+    );
 
+    const handleLanguageChange = (language) => {
+        setSelectedLanguage(language);
+
+        // Save selected language
+        localStorage.setItem("locale", language);
+
+        // Refresh application so all pages use new language
+        //window.location.reload();
+
+        i18n.changeLanguage(language);
+    };
     function handleCopy() {
         navigator.clipboard.writeText(registryUrl);
         // Optionally, show copied feedback
@@ -187,6 +204,64 @@ const Dashboard2 = () => {
                                 <span className="name">{userStoreState.userDetails.name}</span><br></br>
                                 <span>{userStoreState.userDetails.email}</span>
                             </div>
+                            <Dropdown className="language-dropdown">
+                            <Dropdown.Toggle
+                                variant="link"
+                                id="language-dropdown"
+                                className="language-toggle btn-sign"
+                            >
+                                <i className="fas fa-language fa-2x"></i>
+                            </Dropdown.Toggle>
+
+                            <Dropdown.Menu align="right">
+                                <Dropdown.Item
+                                    active={selectedLanguage === "en"}
+                                    onClick={() => handleLanguageChange("en")}
+                                >
+                                    {t("English")}
+                                </Dropdown.Item>
+
+                                <Dropdown.Item
+                                    active={selectedLanguage === "hi"}
+                                    onClick={() => handleLanguageChange("hi")}
+                                >
+                                    {t("Hindi")}
+                                </Dropdown.Item>
+
+                                <Dropdown.Item
+                                    active={selectedLanguage === "ar"}
+                                    onClick={() => handleLanguageChange("ar")}
+                                >
+                                    {t("Arabic")}
+                                </Dropdown.Item>
+
+                                <Dropdown.Item
+                                    active={selectedLanguage === "zh"}
+                                    onClick={() => handleLanguageChange("zh")}
+                                >
+                                    {t("Chinese")}
+                                </Dropdown.Item>
+
+                                <Dropdown.Item
+                                    active={selectedLanguage === "es"}
+                                    onClick={() => handleLanguageChange("es")}
+                                >
+                                    {("Spanish")}
+                                </Dropdown.Item>
+                                <Dropdown.Item
+                                    active={selectedLanguage === "fr"}
+                                    onClick={() => handleLanguageChange("fr")}
+                                >
+                                    {t("French")}
+                                </Dropdown.Item>
+                                <Dropdown.Item
+                                    active={selectedLanguage === "ru"}
+                                    onClick={() => handleLanguageChange("ru")}
+                                >
+                                    {t("Russian")}
+                                </Dropdown.Item>
+                            </Dropdown.Menu>
+                        </Dropdown>
                             <button className="btn btn-sign" onClick={logoutClickHandler}><i className="fas fa-sign-out-alt fa-2x pull-right"></i></button>
 
                         </Nav>
@@ -231,7 +306,7 @@ const Dashboard2 = () => {
                                         }
                                         } className="ml-2 p-1" variant="light" >
                                             <i className="fa fa-users pr-2"></i>
-                                            Registry & Admin Module URL
+                                            {t("Registry & Admin Module URL")}
                                         </div>
                                     </a>
                                     : <></>
@@ -263,7 +338,7 @@ const Dashboard2 = () => {
                             </div>
                             <div className="form-wizard mt-3">
                                 <Card>
-                                    <Card.Header className="programHeader" as="h5">SMART SETUP</Card.Header>
+                                    <Card.Header className="programHeader" as="h5">{t("SMART SETUP")}</Card.Header>
                                     <Card.Body className="programMainBody">
                                         <Tab.Container
                                             activeKey={userStoreState.activeTab}
@@ -272,22 +347,22 @@ const Dashboard2 = () => {
                                             <Nav variant='tabs' className='nav nav-pills mb-3 arrow-steps clearfix mt-3 mb-30 mx-0'>
                                                 <Nav.Item className={`nav-item step ${userStoreState.activeTab === 'step1' ? 'current' : ''}`}>
                                                     <Nav.Link eventKey='step1'>
-                                                        Program
+                                                        {t("Program")}
                                                     </Nav.Link>
                                                 </Nav.Item>
                                                 <Nav.Item className={`nav-item step ${userStoreState.activeTab === 'step2' ? 'current' : ''}`}>
                                                     <Nav.Link eventKey='step2'>
-                                                        Registration
+                                                        {t("Registration")}
                                                     </Nav.Link>
                                                 </Nav.Item>
                                                 <Nav.Item className={`nav-item step ${userStoreState.activeTab === 'step3' ? 'current' : ''}`}>
                                                     <Nav.Link eventKey='step3'>
-                                                        Stages
+                                                        {t("Stages")}
                                                     </Nav.Link>
                                                 </Nav.Item>
                                                 <Nav.Item className={`nav-item step ${userStoreState.activeTab === 'step4' ? 'current' : ''}`}>
                                                     <Nav.Link eventKey='step4'>
-                                                        Role Management
+                                                        {t("Role Management")}
                                                     </Nav.Link>
                                                 </Nav.Item>
                                                 {/* <Nav.Item className={`nav-item step ${userStoreState.activeTab === 'step4' ? 'current' : ''}`}>
@@ -340,10 +415,10 @@ const Dashboard2 = () => {
             <div className="footer">
                 <div className="row">
                     <div className="col-6">
-                        <p className="footext">Powered by  <img alt='durelogo' className="fooimg" src={imgurl.durelogo.default} /></p>  </div>
+                        <p className="footext">{t("Powered by")}  <img alt='durelogo' className="fooimg" src={imgurl.durelogo.default} /></p>  </div>
                     <div className="col-6">
                         <div className="widthMaxContent ml-auto pt-2">
-                            <p className="footextcopy">Copyright © 2020. All rights reserved</p></div>
+                            <p className="footextcopy">{t("Copyright")} © 2020. {t("All rights reserved")}</p></div>
                     </div>
                 </div>
             </div>
@@ -521,12 +596,12 @@ const Dashboard2 = () => {
             </Modal>
             <Modal data-backdrop="static" size="lg" data-keyboard="false" show={showModal} onHide={handleClose}>
                 <Modal.Header className="p-2" closeButton>
-                    <Modal.Title>Registry & Admin Module URL</Modal.Title>
+                    <Modal.Title>{t("Registry & Admin Module URL")}</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     {/* Input group with copy and open buttons */}
                     <Form.Group className="mb-3">
-                        <Form.Label><strong>Registry/WebApp Link:</strong></Form.Label>
+                        <Form.Label><strong>{t("Registry/WebApp Link")}:</strong></Form.Label>
                         <InputGroup>
                             <Form.Control
                                 type="text"
@@ -535,7 +610,7 @@ const Dashboard2 = () => {
                                 onClick={e => e.target.select()}
                             />
                             <Button variant="outline-secondary" onClick={handleOpen}>
-                                Open
+                                {t("Open")}
                             </Button>
                         </InputGroup>
                     </Form.Group>
@@ -550,7 +625,7 @@ const Dashboard2 = () => {
                                 onClick={e => e.target.select()}
                             />
                             <Button variant="outline-secondary" onClick={handleAdminModuleOpen}>
-                                Open
+                                {t("Open")}
                             </Button>
                         </InputGroup>
                     </Form.Group>
@@ -583,7 +658,7 @@ const Dashboard2 = () => {
 
                 <Modal.Footer className="p-2">
                     <Button className="btn wizard-btnn btn-sm mr-4" variant="primary" onClick={handleClose}>
-                        Close
+                        {t("Close")}
                     </Button>
                 </Modal.Footer>
             </Modal>
