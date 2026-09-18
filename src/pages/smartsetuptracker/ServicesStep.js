@@ -21,12 +21,13 @@ import _ from "underscore";
 
 import { Tabs as Tabsnew, Tab as Tabnew } from 'react-tabs-scrollable'
 import 'react-tabs-scrollable/dist/rts.css'
-
+import useCaseInsensitiveTranslation from "../../hooks/useCaseInsensitiveTranslation";
 const animatedComponents = makeAnimated();
 
 const disabledArray = [];
 
 const ServicesStep = () => {
+  const { t } = useCaseInsensitiveTranslation();
   const history = useHistory();
   const formRef = useRef(null);
   const dispatch = useDispatch();
@@ -60,7 +61,7 @@ const ServicesStep = () => {
   const addNewSectionFormRef = useRef(null);
   const [addNewSectionToggle, setaddNewSectionToggle] = useState(false)
   const addNewSectionObjectSchema = Yup.object().shape({
-    name: Yup.string().required('Name is required'),
+    name: Yup.string().required(t('Name is required')),
   })
   // Variable for Section render
   const stageSectionFormRef = useRef(null);
@@ -122,15 +123,15 @@ const ServicesStep = () => {
     setDeleteVariableToggle(false)
   }
   const questionObjectSchema = Yup.object().shape({
-    name: Yup.string().required('Name is required'),
+    name: Yup.string().required(t('Name is required')),
     mandatory: Yup.string(),
-    attributeRefType: Yup.string().required('Attribute Type is required'),
-    stagename: Yup.string().required('Stage Name is required'),
+    attributeRefType: Yup.string().required(t('Attribute Type is required')),
+    stagename: Yup.string().required(t('Stage Name is required')),
     parentQuestion: Yup.string(),
     dependentValue: Yup.string(),
     lowRange: Yup.mixed().test(
     "range-validation",
-    "Lower Limit is required when Upper Limit is entered.",
+    t("Lower Limit is required when Upper Limit is entered."),
     function (value) {
       const { highRange } = this.parent;
 
@@ -149,7 +150,7 @@ const ServicesStep = () => {
   highRange: Yup.mixed()
     .test(
       "range-validation",
-      "Upper Limit is required when Lower Limit is entered.",
+      t("Upper Limit is required when Lower Limit is entered."),
       function (value) {
         const { lowRange } = this.parent;
 
@@ -166,7 +167,7 @@ const ServicesStep = () => {
     )
     .test(
       "greater-than-low",
-      "Upper Limit must be greater than Lower Limit.",
+      t("Upper Limit must be greater than Lower Limit."),
       function (value) {
         const { lowRange } = this.parent;
 
@@ -186,7 +187,7 @@ const ServicesStep = () => {
     ),
   });
   const stageObjectSchema = Yup.object().shape({
-    name: Yup.string().required('Stage name is required'),
+    name: Yup.string().required(t('Stage name is required')),
   });
   const [stageObject, setStageObject] = useState({})
   const [defaultActiveKey, setDefaultActiveKey] = useState('0')
@@ -200,6 +201,61 @@ const ServicesStep = () => {
     })
     setStageArray([...arrayHolder])
   }
+
+  const getTranslatedLabels = (variable) => {
+    try{
+      if (localStorage.getItem("locale") == "en") {
+        let label = variable.languages.filter(
+          (tanslation) =>
+            tanslation.property == "NAME" &&
+            tanslation.locale == localStorage.getItem("locale")
+        );
+        if (label.length > 0) {
+          return label[0].value;
+        } else {
+          return variable.name
+            ? variable.name
+            : variable.orignalname
+        }
+      } else if (variable.languages && variable.languages.length > 0) {
+        let label = variable.languages.filter(
+          (tanslation) =>
+            tanslation.property == "NAME" &&
+            tanslation.locale == localStorage.getItem("locale")
+        );
+        if (label.length > 0) {
+          return label[0].value;
+        } else {
+        return variable.name
+            ? variable.name
+            : variable.orignalname
+        }
+      }
+      return variable.name
+            ? variable.name
+            : variable.orignalname
+    }catch(e){
+        return variable?.name
+    }
+  };
+
+  const getOptionTranslation = (option, translationOptions) => {
+      const optionData = translationOptions?.find(
+          item => item[option]
+      );
+
+      if (!optionData) {
+          return option;
+      }
+
+      const translation = optionData[option]?.find(
+          item =>
+              item.property === "NAME" &&
+              item.locale === localStorage.getItem("locale")
+      );
+
+      return translation?.value || option;
+  };
 
   // Utility: checks if Smartsetup disabling is enabled
   const isSmartsetupDisabled = (dataElement) => {
@@ -503,7 +559,7 @@ let tempArr = userTemplate.programstages.map((set, id) => ({
 
     // Dispatch the updated template to Redux
     dispatch(setUserTemplate(updatedUserTemplate));
-        toast.success('Section Configured Successfully!',
+        toast.success(t('Section Configured Successfully')+'!',
       {
         id: 'section-success',
         style: {
@@ -519,7 +575,7 @@ let tempArr = userTemplate.programstages.map((set, id) => ({
   // To add New Section inside Selected Stage 
   const handleAddNewItem = (values) => {
     if (_.findIndex(programStageSections, { name: values.name }) != -1) {
-      toast.error('Error: Section With Same Name Already Exists',
+      toast.error(t('Error - Section With Same Name Already Exists'),
         {
             id: 'section-error',
           style: {
@@ -577,7 +633,7 @@ let tempArr = userTemplate.programstages.map((set, id) => ({
         setProgramStageSections(updatedCurrentStage.programStageSections);
       }
 
-      toast.success('New Section Added Successfully',
+      toast.success(t('New Section Added Successfully'),
         {
           id: 'section-add-success',
           style: {
@@ -644,10 +700,10 @@ let tempArr = userTemplate.programstages.map((set, id) => ({
 
         if (isDuplicateName) {
           Swal.fire({
-            title: "Duplicate Name!",
-            text: "A question with this name already exists in this stage. Please use a unique name.",
+            title: t('Duplicate Name')+"!",
+          text: t('A question with this name already exists. Please use a unique name')+'.',
             icon: "error",
-            confirmButtonText: "OK",
+            confirmButtonText: t("OK"),
             customClass: {
               confirmButton: "swal2-ok-btn",
             },
@@ -666,10 +722,10 @@ let tempArr = userTemplate.programstages.map((set, id) => ({
 
         if (isDuplicateName) {
           Swal.fire({
-            title: "Duplicate Name!",
-            text: "A question with this name already exists in this stage. Please use a unique name.",
+            title: t('Duplicate Name')+"!",
+            text: t('A question with this name already exists. Please use a unique name')+'.',
             icon: "error",
-            confirmButtonText: "OK",
+            confirmButtonText: t("OK"),
             customClass: {
               confirmButton: "swal2-ok-btn",
             },
@@ -820,10 +876,10 @@ let tempArr = userTemplate.programstages.map((set, id) => ({
             }
           });
           Swal.fire({
-            title: "Update!",
-            text: "Question Updated Successfully",
-            icon: "success",
-            confirmButtonText: "OK",
+            title: t('Update')+'!',
+            text: t('Question Updated Successfully'),
+            icon: 'success',
+            confirmButtonText: t('OK'),
             customClass: {
               confirmButton: "swal2-ok-btn",
             },
@@ -840,10 +896,10 @@ let tempArr = userTemplate.programstages.map((set, id) => ({
 
 
           Swal.fire({
-            title: "Add!",
-            text: "New Question Added Successfully",
+            title: t('Add')+'!',
+            text: t('New Question Added Successfully'),
             icon: "success",
-            confirmButtonText: "OK",
+            confirmButtonText: t("OK"),
             customClass: {
               confirmButton: "swal2-ok-btn",
             },
@@ -1233,10 +1289,10 @@ const pushQuestionToStage = (values) => {
 
     if (isDuplicate) {
       Swal.fire({
-        title: "Duplicate Name!",
-        text: "A question with this name already exists in this stage. Please use a unique name.",
-        icon: "error",
-        confirmButtonText: "OK",
+        title: t('Duplicate Name')+"!",
+        text: t('A question with this name already exists. Please use a unique name')+'.',
+        icon: 'error',
+        confirmButtonText: t('OK'),
         customClass: { confirmButton: "swal2-ok-btn" },
       });
       return;
@@ -1367,10 +1423,10 @@ const pushQuestionToStage = (values) => {
       }
     }
     Swal.fire({
-      title: "Missing Dependent Value!",
-      text: "You have selected a parent question. Please provide a valid dependent value before saving.",
+      title: t("Missing Dependent Value")+"!",
+      text: t("You have selected a parent question. Please provide a valid dependent value before saving."),
       icon: "warning",
-      confirmButtonText: "OK",
+      confirmButtonText: t("OK"),
       customClass: { confirmButton: "swal2-ok-btn" },
     });
     return;
@@ -1401,10 +1457,10 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
 });
     }
     Swal.fire({
-      title: "Update!",
-      text: "Question Updated Successfully",
+      title: t('Update')+'!',
+      text: t('Question Updated Successfully'),
       icon: "success",
-      confirmButtonText: "OK",
+      confirmButtonText: t("OK"),
       customClass: { confirmButton: "swal2-ok-btn" },
     });
   } else {
@@ -1423,10 +1479,10 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
       },
     ];
     Swal.fire({
-      title: "Add!",
-      text: "New Question Added Successfully",
-      icon: "success",
-      confirmButtonText: "OK",
+      title: t('Add')+'!',
+      text: t('New Question Added Successfully'),
+      icon: 'success',
+      confirmButtonText: t('OK'),
       customClass: { confirmButton: "swal2-ok-btn" },
     });
   }
@@ -1878,27 +1934,27 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
         .join(", ");
 
       message += `
-          <b>This question is a parent dependency.</b><br/>
-          <b>Child Questions:</b> ${childList || "None"}<br/><br/>
+          <b>${t("This question is a parent dependency")}.</b><br/>
+          <b>${t("Child Questions")}:</b> ${childList || "None"}<br/><br/>
         `;
       }
 
       // If question is child
       if (childRule) {
         message += `
-          <b>This question is dependent on:</b><br/>
-          <b>Parent Question:</b> ${getNameByOriginalName(childRule.dataelementname,alldataElments)}<br/><br/>
+          <b>${t("This question is dependent on")}:</b><br/>
+          <b>${t("Parent Question")}:</b> ${getNameByOriginalName(childRule.dataelementname,alldataElments)}<br/><br/>
         `;
       }
 
       Swal.fire({
-        title: "Cannot Remove Question",
+        title: t("Cannot Remove Question"),
         html: `
           ${message}
-          Please unmap the dependency first.
+          ${("Please unmap the dependency first")}.
         `,
         icon: "warning",
-        confirmButtonText: "OK",
+        confirmButtonText: t("OK"),
         customClass: {
           confirmButton: "swal2-ok-btn",
         },
@@ -1907,12 +1963,12 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
       return;
     }
     Swal.fire({
-      title: 'Are you sure?',
+      title: t('Are you sure')+'?',
       //text: "Once this question is deleted, it cannot be restored!",
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonText: 'Yes, remove it!',
-      cancelButtonText: 'Cancel',
+      confirmButtonText: t('Yes, remove it')+'!',
+      cancelButtonText: t('Cancel'),
       customClass: {
         confirmButton: 'swal2-confirm-btn',
         cancelButton: 'swal2-cancel-btn',
@@ -1970,20 +2026,20 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
         }, 0);
 
         Swal.fire({
-          title: 'Removed!',
-          text: 'The question has been successfully removed from section.',
+          title: t('Removed')+'!',
+          text: t('The question has been successfully removed from section')+'.',
           icon: 'success',
-          confirmButtonText: 'OK',
+          confirmButtonText: t('OK'),
           customClass: {
             confirmButton: 'swal2-ok-btn',
           },
         });
       } else {
         Swal.fire({
-          title: 'Cancelled',
-          text: 'The question was not removed.',
+          title: t('Cancelled'),
+          text: t('The question was not removed')+'.',
           icon: 'info',
-          confirmButtonText: 'OK',
+          confirmButtonText: t('OK'),
           customClass: {
             confirmButton: 'swal2-ok-btn',
           },
@@ -2009,10 +2065,10 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
     if (hasDataElements) {
       // Show warning if section is not empty
       Swal.fire({
-        title: 'Cannot Delete Section',
-        text: 'Please make sure the section is empty before deleting. Remove all questions from this section first.',
+       title: t('Cannot Delete Section'),
+        text: t('Please make sure the section is empty before deleting. Remove all questions from this section first')+'.',
         icon: 'warning',
-        confirmButtonText: 'OK',
+        confirmButtonText: t('OK'),
         customClass: {
           confirmButton: 'swal2-ok-btn',
         },
@@ -2022,12 +2078,12 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
 
     // If section is empty, show confirmation dialog
     Swal.fire({
-      title: 'Are you sure?',
-      text: `Do you want to delete the section "${sectionName}" from stage "${currentStage.name}"?`,
+      title: t('Are you sure')+'?',
+      text: `${t("Do you want to delete the section")} "${sectionName}" ${t("from stage")} "${currentStage.name}"?`,
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonText: 'Yes, delete it!',
-      cancelButtonText: 'Cancel',
+      confirmButtonText: t('Yes, delete it')+'!',
+      cancelButtonText: t('Cancel'),
       customClass: {
         confirmButton: 'swal2-confirm-btn',
         cancelButton: 'swal2-cancel-btn',
@@ -2071,10 +2127,10 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
 
         // Show success message
         Swal.fire({
-          title: 'Deleted!',
-          text: 'The section has been successfully deleted from this stage.',
+          title: t('Deleted')+'!',
+          text: t('The section has been successfully deleted from this stage')+'.',
           icon: 'success',
-          confirmButtonText: 'OK',
+          confirmButtonText: t('OK'),
           customClass: {
             confirmButton: 'swal2-ok-btn',
           },
@@ -2200,7 +2256,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                         className={`fas mr-2 ${defaultActiveKey === stageIndex.toString() ? "fa-minus" : "fa-plus"
                           }`}
                       ></i>
-                      {stage.name}
+                      {t(stage.name)}
                     </Accordion.Toggle>
                   </Col>
                   <Col lg={5}>
@@ -2222,7 +2278,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                               ></i>
                             </Accordion.Toggle> */}
                             <i
-                              title="Add New Section"
+                              title={t("Add New Section")}
                               class="fa-solid fa-circle-plus"
                               onClick={() => {
                                 setDataVariableToggle(false)
@@ -2252,7 +2308,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                 getSubSection()
                               }} ></i> */}
                             <i
-                              title="Configure Section"
+                              title={t("Configure Section")}
                               class="fa-solid fa-sliders"
                               onClick={() => {
                                 setStageObject(stage)
@@ -2288,7 +2344,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
 
                           }}
                           title="Edit Stage Name" aria-hidden="true" className="fas fa-edit"></i> */}
-                        <i title="Add Question" onClick={() => {
+                        <i title={t("Add Question")} onClick={() => {
                           setRenderSubSection(false)
                           setRenderMobileViewToggle(false)
                           setformToggle(false)
@@ -2356,7 +2412,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                     variant="link"
                                     eventKey={`${stageIndex}-${sectionIndex}`}
                                   >
-                                    <i className={`fas mr-2 ${defaultActiveKey == `${stageIndex}-${sectionIndex}` ? "fa-minus" : "fa-plus"}`}></i> {section.name}
+                                    <i className={`fas mr-2 ${defaultActiveKey == `${stageIndex}-${sectionIndex}` ? "fa-minus" : "fa-plus"}`}></i> {t(section.name)}
                                   </Accordion.Toggle>
                                 </Col>
                                 <Col lg={3}>
@@ -2365,7 +2421,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                   <span
                                     onClick={() => handleDeleteSection(section.name || section.displayName, stageIndex)}
                                     style={{ cursor: 'pointer', justifyContent: 'center', float: 'right', marginRight: '10px' }}
-                                    title="Delete Section"
+                                    title={t("Delete Section")}
                                   >
                                     <i aria-hidden="true" className="fa fa-trash"></i>
                                   </span>
@@ -2379,7 +2435,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                         float: 'right',
                                         marginRight: '10px'
                                       }}
-                                      title="Section Move Up"
+                                      title={t("Section Move Up")}
                                     >
                                       <i aria-hidden="true" className="fas fa-long-arrow-alt-up"></i>
                                     </span>
@@ -2395,7 +2451,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                         float: 'right',
                                         marginRight: '10px'
                                       }}
-                                      title="Section Move Down"
+                                      title={t("Section Move Down")}
                                     >
                                       <i aria-hidden="true" className="fas fa-long-arrow-alt-down"></i>
                                     </span>
@@ -2411,12 +2467,12 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                 <table className="table">
                                   <thead>
                                     <tr>
-                                      <th width="30%">Questions</th>
-                                      <th>Type</th>
-                                      <th>Mandatory</th>
-                                      <th>Core Type</th>
-                                      <th width="10%" className="text-center">Actions</th>
-                                      <th width="15%" className="text-center">Sequence</th>
+                                      <th width="30%">{t("Questions")}</th>
+                                      <th>{t("Type")}</th>
+                                      <th>{t("Mandatory")}</th>
+                                      <th>{t("Core Type")}</th>
+                                      <th width="10%" className="text-center">{t("Actions")}</th>
+                                      <th width="15%" className="text-center">{t("Sequence")}</th>
                                     </tr>
                                   </thead>
                                   <tbody className="formsbody">
@@ -2427,10 +2483,10 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                       }
                                       return dataElement ? (
                                         <tr className={checkServiceQuestionForDisable(stage.name, dataElement.name)} key={`elm2_${elementIndex}`}>
-                                          <td>{dataElement.name}</td>
-                                          <td className="texttablestyle">{dataElement.attributeRefType}</td>
-                                          <td className="texttablestyle">{dataElement.mandatory == 'true' || dataElement.mandatory == true ? "Yes" : "No"}</td>
-                                          <td>{getCoreTypeValue(dataElement)}</td>
+                                          <td>{getTranslatedLabels(dataElement)}</td>
+                                          <td className="texttablestyle">{t(dataElement.attributeRefType)}</td>
+                                          <td className="texttablestyle">{dataElement.mandatory == 'true' || dataElement.mandatory == true ? t("Yes") : t("No")}</td>
+                                          <td>{t(getCoreTypeValue(dataElement))}</td>
                                           <td className="td-actions justify-content-center">
                                             <button
                                               onClick={(e) => {
@@ -2597,7 +2653,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                                 }, 50); // ✅ Small delay ensures state is cleared
                                               }}
                                               type="button"
-                                              title="Edit Question"
+                                              title={t("Edit Question")}
                                               className="btn btn-info btnEdit"
                                               disabled={section.name == "Medical Therapy" ? true : false}
                                               style={{
@@ -2619,7 +2675,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                                 handleDeleteQuestion(stageIndex, dataElement.orignalname, sectionIndex, dataElement, e,stage.dataelements)
                                               }
                                               type="button"
-                                              title="Remove Question"
+                                              title={t("Remove Question")}
                                               className={`btn btn-danger btn_Edit${isSmartsetupDisabled(dataElement) ? " disabled-in-smartsetup" : ""}`}
                                               disabled={section.name == "Medical Therapy" ? true : isSmartsetupDisabled(dataElement)}
                                               style={{
@@ -2647,7 +2703,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                             </button>
                                           </td>
                                           <td className="text-center sequence-column">
-                                            <span title="Move Up">
+                                            <span title={t("Move Up")}>
                                               <i
                                                 onClick={() => {
                                                   if (elementIndex !== 0) {
@@ -2668,7 +2724,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                                 className="fas fa-long-arrow-alt-up"
                                               ></i>
                                             </span>
-                                            <span title="Move Down">
+                                            <span title={t("Move Down")}>
                                               <i
                                                 style={{
                                                   cursor:
@@ -2697,7 +2753,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                     }) :
                                       <tr>
                                         <td colSpan={7} className="text-center py-4">
-                                          No questions configured for this section
+                                          {t("No questions configured for this section")}
                                         </td>
                                       </tr>}
 
@@ -2736,11 +2792,11 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                               <table className="table">
                                 <thead>
                                   <tr>
-                                    <th width="30%">Questions</th>
-                                    <th>Type</th>
-                                    <th>Mandatory</th>
-                                    <th>Core Type</th>
-                                    <th width="10%" className="text-center">Actions</th>
+                                    <th width="30%">{t("Questions")}</th>
+                                    <th>{t("Type")}</th>
+                                    <th>{t("Mandatory")}</th>
+                                    <th>{t("Core Type")}</th>
+                                    <th width="10%" className="text-center">{t("Actions")}</th>
                                     {/*  <th width="15%" className="text-center">Sequence</th>*/}
                                   </tr>
                                 </thead>
@@ -2750,7 +2806,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                     return <tr className={checkServiceQuestionForDisable(stage.name, dataElement.name)} key={`elm2_${elementIndex}`}>
                                       <td>{dataElement.name}</td>
                                       <td className="texttablestyle">{dataElement.attributeRefType}</td>
-                                      <td className="texttablestyle">{dataElement.mandatory == 'true' || dataElement.mandatory == true ? "Yes" : "No"}</td>
+                                      <td className="texttablestyle">{dataElement.mandatory == 'true' || dataElement.mandatory == true ? t("Yes") : t("No")}</td>
                                       <td>{getCoreTypeValue(dataElement)}</td>
                                       <td className="td-actions justify-content-center">
                                         <button
@@ -2913,7 +2969,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                             }, 50); // ✅ Small delay ensures state is cleared
                                           }}
                                           type="button"
-                                          title="Edit Question"
+                                          title={t("Edit Question")}
                                           className="btn btn-info btnEdit"
                                           disabled={isSmartsetupDisabled(dataElement)}
                                           style={{
@@ -2945,7 +3001,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                                 ? 0.5
                                                 : 1,
                                           }}
-                                          type="button" title="Delete Question" className="btn btn-danger btn_Edit hide">
+                                          type="button" title={t("Delete Question")} className="btn btn-danger btn_Edit hide">
                                           <i className="fas fa-trash"
                                             disabled={isSmartsetupDisabled(dataElement)}
                                             style={{
@@ -3000,12 +3056,12 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                     <table className="table">
                       <thead>
                         <tr>
-                          <th width="30%">Questions</th>
-                          <th>Type</th>
-                          <th>Mandatory</th>
-                          <th>Core Type</th>
-                          <th width="10%" className="text-center">Actions</th>
-                          <th width="15%" className="text-center">Sequence</th>
+                          <th width="30%">{t("Questions")}</th>
+                          <th>{t("Type")}</th>
+                          <th>{t("Mandatory")}</th>
+                          <th>{t("Core Type")}</th>
+                          <th width="10%" className="text-center">{t("Actions")}</th>
+                          <th width="15%" className="text-center">{t("Sequence")}</th>
                         </tr>
                       </thead>
                       <tbody className="formsbody">
@@ -3013,7 +3069,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                           <tr className={checkServiceQuestionForDisable(stage.name, dataElement.name)} key={`elm2_${elementIndex}`}>
                             <td>{dataElement.name}</td>
                             <td className="texttablestyle">{dataElement.attributeRefType}</td>
-                            <td className="texttablestyle">{dataElement.mandatory == 'true' || dataElement.mandatory == true ? "Yes" : "No"}</td>
+                            <td className="texttablestyle">{dataElement.mandatory == 'true' || dataElement.mandatory == true ? t("Yes") : t("No")}</td>
                             <td>{getCoreTypeValue(dataElement)}</td>
                             <td className="td-actions justify-content-center">
                               <button
@@ -3117,7 +3173,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                   setRenderSectionToggle(false)
                                   setaddNewSectionToggle(false)
                                 }}
-                                type="button" title="Edit Question" className="btn btn-info btn_Edit">
+                                type="button" title={t("Edit Question")} className="btn btn-info btn_Edit">
                                 <i className="fa fa-pencil-alt"></i>
                               </button>
                               <button
@@ -3131,15 +3187,15 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                   setDeletedElementArray(tempdeletedElementArray);
                                   setStageArray(tempHolder);
                                 }}
-                                type="button" title="Remove Question" className="btn btn-danger btn_Edit">
+                                type="button" title={t("Remove Question")} className="btn btn-danger btn_Edit">
                                 <i className="fas fa-xmark"></i>
                               </button>
                             </td>
                             <td className="text-center sequence-column">
-                              <span title="Move Up">
+                              <span title={t("Move Up")}>
                                 <i onClick={() => moveQuestion(stageIndex, dataElement.orignalname, "up")} className="fas fa-long-arrow-alt-up"></i>
                               </span>
-                              <span title="Move Down">
+                              <span title={t("Move Down")}>
                                 <i onClick={() => moveQuestion(stageIndex, dataElement.orignalname, "down")} className="fas fa-long-arrow-alt-down"></i>
                               </span>
                             </td>
@@ -3554,10 +3610,10 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
           //   }
           // )
           swal({
-            title: "Success",
-            text: "Program details updated sucessfully",
+            title: t("Success"),
+            text: t("Program details updated sucessfully"),
             icon: "success",
-            button: "Close",
+            button: t("Close"),
           }).then(function () {
             dispatch(setLoader(true))
             API.get('tracker/smartsetup/get/' + storeState.user.userDetails.organisationUnits[0].id).then(res => {
@@ -3618,10 +3674,10 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
         if (res.status == 200) {
           setUserArray(res.data.data)
           swal({
-            title: "Program details published sucessfully",
+            title: t("Program details published sucessfully"),
             content: "",
             icon: "success",
-            button: "Ok",
+            button: t("Ok"),
           })
           // toast.success('Program details published sucessfully',
           //   {
@@ -3775,10 +3831,10 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
               setaddNewSectionToggle(false)
               setIsEditQuestion(false)
               setIsEditStage(false)
-            }} type="button" data-toggle="tooltip" title="Add Form" className="btn wizard-btnb  mr-2"> Add Stage </button>
+            }} type="button" data-toggle="tooltip" title={t("Add Form")} className="btn wizard-btnb  mr-2"> {t("Add Stage")} </button>
             {/* </div>
       </div> */}
-            <button onClick={() => dispatch(setActiveTab('step4'))} tabIndex="-1" type="button" className="btn wizard-btnn  mr-4" > Next</button>
+            <button onClick={() => dispatch(setActiveTab('step4'))} tabIndex="-1" type="button" className="btn wizard-btnn  mr-4" > {t("Next")}</button>
           </div>
         </div>
       </div>
@@ -3922,7 +3978,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                 return (
                   <FForm className="">
                     <Card>
-                      <Card.Header className="regcardheader"> {isEditQuestion ? "Edit Question" : "Add Question"}
+                      <Card.Header className="regcardheader"> {isEditQuestion ? t("Edit Question") : t("Add Question")}
                         <span className="closesign" onClick={() => setDataVariableToggle(false)}><i aria-hidden="true" className="fa fa-times"></i></span>
                       </Card.Header>
                       <Card.Body className="regtabbody">
@@ -3930,14 +3986,14 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                           {({ field, meta }) => {
                             return (
                               <>
-                                <Form.Label className="label">* Select Stage</Form.Label>
+                                <Form.Label className="label">* {t("Select Stage")}</Form.Label>
                                 <select
                                   type='text'
                                   className='form-control'
                                   {...field}
                                   disabled={true}
                                 >
-                                  <option value="">Select Stage</option>
+                                  <option value="">{t("Select Stage")}</option>
                                   {
                                     (stageArray.length > 0)
                                       ? stageArray.map((stage, idx) => {
@@ -3970,11 +4026,11 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                       {({ field, meta }) => {
                                         return (
                                           <>
-                                            <Form.Label className="label">* Name</Form.Label>
+                                            <Form.Label className="label">* {t("Name")}</Form.Label>
                                             <input
                                               type='text'
                                               className='form-control'
-                                              placeholder="Name"
+                                              placeholder={t("Name")}
                                               {...field}
                                             />
                                           </>
@@ -3987,7 +4043,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                     />
                                   </> :
                                   <>
-                                    <Form.Label className="label">* Name</Form.Label>
+                                    <Form.Label className="label">* {t("Name")}</Form.Label>
                                     <input
                                       onChange={(e) => {
                                         let langArr = languagesArray
@@ -4001,7 +4057,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                       value={languagesArray[idx].value}
                                       type='text'
                                       className='form-control'
-                                      placeholder="Name"
+                                      placeholder={t("Name")}
                                     />
                                   </>}
                               </Form.Group>
@@ -4012,7 +4068,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                       {({ field, meta }) => {
                                         return (
                                           <>
-                                            <Form.Label className="label">* Select Type</Form.Label>
+                                            <Form.Label className="label">* {t("Select Type")}</Form.Label>
                                             <select
                                               type='text'
                                               className='form-control'
@@ -4028,12 +4084,12 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                                 }
                                               }}
                                             >
-                                              <option value="">Select Type</option>
-                                              <option value="text">Text</option>
-                                              <option value="optionset">Option List</option>
-                                              <option value="checkbox">Checkbox</option>
-                                              <option value="number">Number</option>
-                                              <option value="date">Date</option>
+                                              <option value="">{t("Select Type")}</option>
+                                              <option value="text">{t("Text")}</option>
+                                              <option value="optionset">{t("Option List")}</option>
+                                              <option value="checkbox">{t("Checkbox")}</option>
+                                              <option value="number">{t("Number")}</option>
+                                              <option value="date">{t("Date")}</option>
                                               {/* <option value="checkbox">Checkbox Options</option> */}
                                             </select>
 
@@ -4196,7 +4252,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                               }
                                             })
                                             setOptionValuesLocaleArray([...optionValuesLocaleArray, { '': temp }])
-                                          }} className="addbtn btn-sm">Add Options</Button>
+                                          }} className="addbtn btn-sm">{t("Add Options")}</Button>
                                           {optionsError && <div className="text-danger mt-2">{optionsError}</div>}
                                         </div>
 
@@ -4214,7 +4270,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                             {({ field, meta }) => {
                               return (
                                 <>
-                                  <Form.Label className="label">* Mandatory</Form.Label>
+                                  <Form.Label className="label">* {t("Mandatory")}</Form.Label>
                                   <div className="radio-item">
                                     <input
                                       {...field}
@@ -4229,7 +4285,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                         setQuestionObject(temp)
                                       }}
                                     />
-                                    <label htmlFor="true">Yes</label>
+                                    <label htmlFor="true">{t("Yes")}</label>
                                   </div>
 
                                   <div className="radio-item">
@@ -4246,7 +4302,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                         setQuestionObject(temp)
                                       }}
                                     />
-                                    <label htmlFor="false">No</label>
+                                    <label htmlFor="false">{t("No")}</label>
                                   </div>
                                 </>
                               )
@@ -4315,7 +4371,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                           {...field}
                                           type="number"
                                           step="any"
-                                          placeholder="Lower Limit"
+                                          placeholder={t("Lower Limit")}
                                           isInvalid={meta.touched && !!meta.error}
                                           onChange={(e) => {
                                             field.onChange(e);
@@ -4386,7 +4442,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                           {...field}
                                           type="number"
                                           step="any"
-                                          placeholder="Upper Limit"
+                                          placeholder={t("Upper Limit")}
                                           isInvalid={meta.touched && !!meta.error}
                                           onChange={(e) => {
                                             field.onChange(e);
@@ -4469,7 +4525,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                     <>
                                       <Form.Label className="label">Parent question</Form.Label>
                                       <Form.Control as="select" disabled>
-                                        <option>Select a stage first</option>
+                                        <option>{t("Select a stage first")}</option>
                                       </Form.Control>
                                     </>
                                   );
@@ -4509,7 +4565,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
 
                                       {parentCandidates.map(({ el, index }) => (
                                         <option key={el.dataElementId || index} value={index}>
-                                          {el.name}
+                                          {getTranslatedLabels(el)}
                                         </option>
                                       ))}
                                     </Form.Control>
@@ -4550,10 +4606,9 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                             : parentEl?.checkboxoption && Array.isArray(parentEl.checkboxoption)
                                               ? parentEl.checkboxoption
                                               : [];
-
                                         return list.map((element) => (
                                           <option key={element} value={element}>
-                                            {element}
+                                            {getOptionTranslation(element,parentEl?.optionvaluesLocale || [])}
                                           </option>
                                         ));
                                       })()}
@@ -4576,7 +4631,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                           style={{
                             opacity: isSubmitDisabled ? 0.6 : 1,
                             cursor: isSubmitDisabled ? "not-allowed" : "pointer",
-                          }}> {isEditQuestion ? 'Update' : 'Add'}</Button>
+                          }}> {isEditQuestion ? t('Update') : t('Add')}</Button>
                         </div>
                       </Card.Body>
                     </Card>
@@ -4604,7 +4659,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                         stage.hasAccess = values.hasAccess
                       }
                     })
-                    toast.success('Stage name updated sucessfully!',
+                    toast.success(t('Stage name updated sucessfully')+'!',
                       {
                           id: 'stage-update-success',
                         style: {
@@ -4634,7 +4689,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                 {({ errors, touched }) => (
                   <FForm className="">
                     <Card>
-                      <Card.Header className="regcardheader">{isEditStage ? 'Edit' : 'Add'} Stage
+                      <Card.Header className="regcardheader">{isEditStage ? t('Edit') : t('Add')} Stage
                         <span className="closesign" onClick={() => setformToggle(false)}><i aria-hidden="true" className="fa fa-times"></i></span>
                       </Card.Header>
                       <Card.Body className="regtabbody">
@@ -4642,11 +4697,11 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                           {({ field, meta }) => {
                             return (
                               <>
-                                <Form.Label className="label">* Stage Name</Form.Label>
+                                <Form.Label className="label">* {t("Stage Name")}</Form.Label>
                                 <input
                                   type='text'
                                   className='form-control'
-                                  placeholder="Name"
+                                  placeholder={t("Name")}
                                   {...field}
                                 />
 
@@ -4659,7 +4714,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                           name="name"
                         />
                         <div className="mt-3">
-                          <Button type="submit" className="addbtn"> {isEditStage ? 'Update' : 'Add'}</Button>
+                          <Button type="submit" className="addbtn"> {isEditStage ? t('Update') : t('Add')}</Button>
                         </div>
                       </Card.Body>
                     </Card>
@@ -4674,7 +4729,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
           deleteVariableToggle ?
             <div className="col-4">
               <Card>
-                <Card.Header className="regcardheader">Deleted Questions List
+                <Card.Header className="regcardheader">{t("Deleted Questions List")}
                   <span className="closesign" onClick={() => setDeleteVariableToggle(false)}><i aria-hidden="true" className="fa fa-times"></i></span>
                 </Card.Header>
                 <Card.Body className="regtabbody">
@@ -4688,8 +4743,8 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                     onChange={onElementSelect}
                   />
                   <div className="d-flex justify-content-between mt-3">
-                    <Button onClick={pushQuestionListToStage} className="addbtn mt-3"> Add to {stageObject.name}</Button>
-                    <Button onClick={() => setDeleteVariableToggle(false)} className="addbtn mt-3" >Close</Button>
+                    <Button onClick={pushQuestionListToStage} className="addbtn mt-3"> {("Add to")} {stageObject.name}</Button>
+                    <Button onClick={() => setDeleteVariableToggle(false)} className="addbtn mt-3" >{t("Close")}</Button>
                   </div>
                 </Card.Body>
               </Card>
@@ -4713,7 +4768,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                   {({ errors, touched }) => (
                     <FForm className="">
                       <Card>
-                        <Card.Header className="regcardheader">Add New Section (Stage Name: {currentStage.name})
+                        <Card.Header className="regcardheader">{t("Add New Section")} ({t("Stage Name")}: {currentStage.name})
                           <span className="closesign" onClick={() => setaddNewSectionToggle(false)}><i aria-hidden="true" className="fa fa-times"></i></span>
                         </Card.Header>
                         <Card.Body className="regtabbody">
@@ -4722,8 +4777,8 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                               {({ field, meta }) => {
                                 return (
                                   <>
-                                    <Form.Label className="label">* Enter Section Name</Form.Label>
-                                    <input type="text" className='form-control' placeholder="Enter Section Name" {...field} ></input>
+                                    <Form.Label className="label">* {t("Enter Section Name")}</Form.Label>
+                                    <input type="text" className='form-control' placeholder={t("Enter Section Name")} {...field} ></input>
                                     {/* <select
                                       type='text'
                                       className='form-control'
@@ -4769,7 +4824,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                             />
                           </Form.Group> */}
                           <div>
-                            <Button type="submit" className="addbtn"> Add Section</Button>
+                            <Button type="submit" className="addbtn"> {t("Add Section")}</Button>
                           </div>
                         </Card.Body>
                       </Card>
@@ -4799,7 +4854,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                   <FForm className="">
                     <Card>
                       <Card.Header className="regcardheader">
-                        Configure Section
+                        {t("Configure Section")}
                         <span className="closesign" onClick={() => setRenderSectionToggle(false)}>
                           <i aria-hidden="true" className="fa fa-times"></i>
                         </span>
@@ -4811,7 +4866,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                             {({ field, meta }) => {
                               return (
                                 <>
-                                  <Form.Label className="label">* Stage Name</Form.Label>
+                                  <Form.Label className="label">* {t("Stage Name")}</Form.Label>
                                   <input
                                     type='text'
                                     className='form-control'
@@ -4839,7 +4894,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                             {({ field, meta }) => {
                               return (
                                 <>
-                                  <Form.Label className="label">* Select Section Name</Form.Label>
+                                  <Form.Label className="label">* {t("Select Section Name")}</Form.Label>
                                   <select
                                     type='text'
                                     className='form-control'
@@ -4850,7 +4905,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                       handleSectionChange(e);
                                     }}
                                   >
-                                    <option value="">Select Section</option>
+                                    <option value="">{t("Select Section")}</option>
                                     {sections.map(section => (
                                       section.name != "Medical Therapy" && <option key={section.name} value={section.name}>{section.displayName}</option>
                                     ))}
@@ -4869,7 +4924,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                           <Field name='dataElements'>
                             {({ field, meta }) => (
                               <>
-                                <Form.Label className="label">Select Questions</Form.Label>
+                                <Form.Label className="label">{t("Select Questions")}</Form.Label>
                                 <Select
                                   className="basic-multi-select"
                                   classNamePrefix="select"
@@ -4979,7 +5034,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                               type='text'
                               className='form-control'
                             >
-                              <option value="">Select Type</option>
+                              <option value="">{t("Select Type")}</option>
                               {element.optionvalues.map(option => {
                                 return <option value={option}>{option}</option>
                               })}
@@ -5051,7 +5106,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                   {({ errors, touched }) => (
                     <FForm className="">
                       <Card>
-                        <Card.Header className="regcardheader">Sub Section Configuration (Stage Name: {currentStage.orignalname})
+                        <Card.Header className="regcardheader">{t("Sub Section Configuration")} ({t("Stage Name")}: {currentStage.orignalname})
                           <span className="closesign" onClick={() => setRenderSubSection(false)}><i aria-hidden="true" className="fa fa-times"></i></span>
                         </Card.Header>
                         <Card.Body className="regtabbody">
@@ -5060,7 +5115,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                               {({ field, form, meta }) => {
                                 return (
                                   <>
-                                    <Form.Label className="label">* Select Section Name</Form.Label>
+                                    <Form.Label className="label">* {t("Select Section Name")}</Form.Label>
                                     <select
                                       {...field}
                                       type='text'
@@ -5068,7 +5123,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                       required={true}
                                       onChange={(e) => handleSectionChangeNew(e, form.setFieldValue)}
                                     >
-                                      <option value="">Select Section</option>
+                                      <option value="">{t("Select Section")}</option>
                                       {sections.map(section => {
                                         return <option value={section.name}>{section.displayName}</option>
                                       })}
@@ -5088,13 +5143,13 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                               <Field name="subsection_name">
                                 {({ field, form }) => (
                                   <>
-                                    <Form.Label className="label">* Select Subsection Name</Form.Label>
+                                    <Form.Label className="label">* {t("Select Subsection Name")}</Form.Label>
                                     <select
                                       className="form-control"
                                       {...field}
                                       onChange={(e) => handleSubsectionChange(e, form.setFieldValue)}
                                     >
-                                      <option value="">Select Subsection</option>
+                                      <option value="">{t("Select Subsection")}</option>
                                       {subsections.map((sub, index) => (
                                         <option key={index} value={sub.subsectionName}>
                                           {sub.subsectionName}
@@ -5108,7 +5163,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                             </Form.Group>
                           )}
                           <div>
-                            <Button type="submit" className="addbtn">Next</Button>
+                            <Button type="submit" className="addbtn">{t("Next")}</Button>
                           </div>
                         </Card.Body>
                       </Card>

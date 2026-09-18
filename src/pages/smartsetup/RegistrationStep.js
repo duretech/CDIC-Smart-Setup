@@ -3,23 +3,23 @@ import { Card,  Button, Form, Tabs, Tab } from 'react-bootstrap';
 //redux
 import { useSelector,useDispatch } from 'react-redux';
 import {setActiveTab} from '../../redux/actions/userAction'
-
+import useCaseInsensitiveTranslation from "../../hooks/useCaseInsensitiveTranslation";
 const RegistrationStep = () =>{
     const dispatch = useDispatch();
-
+    const { t } = useCaseInsensitiveTranslation();
     return(
         <>
             <div className="row pt-1">
                 <div className="col-12 bnBtn">
-                    <button tabIndex="-1" type="button" className="btn wizard-btnb  ml-3" onClick={()=>dispatch(setActiveTab('step1'))} >Back</button>
-                    <button tabIndex="-1" type="button" className="btn wizard-btnn  mr-3" onClick={()=>dispatch(setActiveTab('step3'))} >Next
+                    <button tabIndex="-1" type="button" className="btn wizard-btnb  ml-3" onClick={()=>dispatch(setActiveTab('step1'))} >{t("Back")}</button>
+                    <button tabIndex="-1" type="button" className="btn wizard-btnn  mr-3" onClick={()=>dispatch(setActiveTab('step3'))} >{t("Next")}
                     </button>
                 </div>
             </div>
             <div className="row m-2">
                 <div className="col-8">
                     <Card className="regcard">
-                        <Card.Header className="regcardheader">Registration
+                        <Card.Header className="regcardheader">{t("Registration")}
                             <span title="Add Question" className="addsign"><i aria-hidden="true" className="fa fa-plus"></i></span>
                         </Card.Header>
                         <Card.Body className="regcardbody">
@@ -235,8 +235,8 @@ const RegistrationStep = () =>{
             </div>
             <div className="row pt-1 mb-4">
                 <div className="col-12 bnBtn">
-                    <button tabIndex="-1" type="button" className="btn wizard-btnb  ml-3" onClick={()=>dispatch(setActiveTab('step1'))}>Back</button>
-                    <button tabIndex="-1" type="button" className="btn wizard-btnn  mr-3" onClick={()=>dispatch(setActiveTab('step3'))}>Next</button>
+                    <button tabIndex="-1" type="button" className="btn wizard-btnb  ml-3" onClick={()=>dispatch(setActiveTab('step1'))}>{t("Back")}</button>
+                    <button tabIndex="-1" type="button" className="btn wizard-btnn  mr-3" onClick={()=>dispatch(setActiveTab('step3'))}>{t("Next")}</button>
                 </div>
             </div>
         </>

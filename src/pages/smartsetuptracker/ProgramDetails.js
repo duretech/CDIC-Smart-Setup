@@ -11,10 +11,12 @@ import toast, { Toaster } from 'react-hot-toast';
 import TextError from '../../component/ErrorText';
 import imgurl from '../../assets/images/imgUrl';
 import { appicons, images } from '../../util/logos'
+import useCaseInsensitiveTranslation from "../../hooks/useCaseInsensitiveTranslation";
 
 import _ from "lodash";
 
 const ProgramDetails = () => {
+    const { t } = useCaseInsensitiveTranslation();
     const store = useSelector((state) => state)
     const dispatch = useDispatch()
     const formRef = useRef(null);
@@ -45,18 +47,18 @@ const ProgramDetails = () => {
         // setCountyList(store.countries.countryList && store.countries.countryList.map(({ locale, name }) => ({ value: name, label: name })))
     }, [store])
     const ProgramDetailsSchema = Yup.object().shape({
-        programname: Yup.string().required('Program name is required'),
-        appname: Yup.string().required('App name is required'),
+        programname: Yup.string().required(t('Program name is required')),
+        appname: Yup.string().required(t('App name is required')),
         description: Yup.string(),
         disclaimer: Yup.string(),
         languages: Yup.array().nullable(),
-        country: Yup.string().required('Country is required'),
+        country: Yup.string().required(t('Country is required')),
     });
     const handleClose = () => setShowModal(false);
     const handleImgeSelection = (imagename) => {
         setSelectedLogo(imagename)
         setShowModal(false)
-        toast.success('New App Icon Selected!',
+        toast.success(t('New App Icon Selected')+'!',
             {
                 style: {
                     border: '1px solid #44546A',
@@ -142,9 +144,9 @@ const ProgramDetails = () => {
                     <FForm className="proform">
                         <div className="textbtns mr-3">
                             {/* <span><Button className="testbtn" >Test TBI Generic</Button></span> */}
-                            <span><Button type="submit" className="nextbtn ml-2">Next</Button></span>
+                            <span><Button type="submit" className="nextbtn ml-2">{t("Next")}</Button></span>
                         </div>
-                        <div className="programTitle mb-4"><h6>Program Details</h6></div>
+                        <div className="programTitle mb-4"><h6>{t("Program Details")}</h6></div>
                         <div className="row">
                             <div className="col-6">
                                 <Form.Group controlId="formProgramName">
@@ -152,7 +154,7 @@ const ProgramDetails = () => {
                                         {({ field, meta }) => {
                                             return (
                                                 <>
-                                                    <Form.Label className="label">* Program Name</Form.Label>
+                                                    <Form.Label className="label">* {t("Program Name")}</Form.Label>
                                                     <input
                                                         type='text'
                                                         className='form-control'
@@ -175,7 +177,7 @@ const ProgramDetails = () => {
                                         {({ field, meta }) => {
                                             return (
                                                 <>
-                                                    <Form.Label className="label">* App Name</Form.Label>
+                                                    <Form.Label className="label">* {t("App Name")}</Form.Label>
                                                     <input
                                                         type='text'
                                                         className='form-control'
@@ -242,7 +244,7 @@ const ProgramDetails = () => {
                                         {({ field, meta }) => {
                                             return (
                                                 <>
-                                                    <Form.Label className="label">* Select Languages</Form.Label>
+                                                    <Form.Label className="label">* {t("Select Languages")}</Form.Label>
                                                     <Select
                                                         menuPortalTarget={document.body}
                                                         menuPosition={'fixed'}
@@ -273,7 +275,7 @@ const ProgramDetails = () => {
                                         {({ field, meta }) => {
                                             return (
                                                 <>
-                                                    <Form.Label className="label">* Select Country</Form.Label>
+                                                    <Form.Label className="label">* {t("Select Country")}</Form.Label>
                                                     <Select
                                                         menuPortalTarget={document.body}
                                                         menuPosition={'fixed'}
@@ -300,7 +302,7 @@ const ProgramDetails = () => {
                                         {({ field, meta }) => {
                                             return (
                                                 <>
-                                                    <Form.Label className="label">* Select Default Language</Form.Label>
+                                                    <Form.Label className="label">* {t("Select Default Language")}</Form.Label>
                                                     {<Select
                                                     {...field}
                                                         menuPortalTarget={document.body}
@@ -330,7 +332,7 @@ const ProgramDetails = () => {
 
                             <div className="col-6">
                                 <div className="form-group">
-                                    <div className="label form-label margin-bottom-5">Display Flag on Navbar</div>
+                                    <div className="label form-label margin-bottom-5">{t("Display Flag on Navbar")}</div>
                                     <label class="basic-multi-select css-b62m3t-container switch">
 
                                         <input
@@ -371,7 +373,7 @@ const ProgramDetails = () => {
                         </div>
                         <div className="textbtns mr-3 mb-4">
                             {/* <span><Button className="testbtn" >Test TBI Generic</Button></span> */}
-                            <span><Button type="submit" className="nextbtn ml-2">Next</Button></span>
+                            <span><Button type="submit" className="nextbtn ml-2">{t("Next")}</Button></span>
                         </div>
                     </FForm>
                 )}
@@ -379,7 +381,7 @@ const ProgramDetails = () => {
 
             <Modal show={showModal} onHide={handleClose}>
                 <Modal.Header closeButton>
-                    <Modal.Title>Choose Logo</Modal.Title>
+                    <Modal.Title>{t("Choose Logo")}</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     <Container>
@@ -411,7 +413,7 @@ const ProgramDetails = () => {
                 </Modal.Body>
                 <Modal.Footer>
                     <Button variant="danger" onClick={handleClose}>
-                        Cancel
+                        {t("Cancel")}
                     </Button>
                 </Modal.Footer>
             </Modal>

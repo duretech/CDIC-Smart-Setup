@@ -58,3 +58,10 @@ export const setInProgressPublish = (progress)=>{
         payload:progress
     }
 }
+
+export const setTranslations = (translations) => {
+    return {
+        type: ActionTypes.SET_TRANSLATIONS,
+        payload: translations,
+    }
+};

@@ -1,8 +1,10 @@
 import { Link, useHistory } from "react-router-dom";
 import { useDispatch } from 'react-redux';
 import { setResetStore } from '../redux/actions/userAction'
+import useCaseInsensitiveTranslation from "../hooks/useCaseInsensitiveTranslation";
 
 const Sibebar = (props) => {
+  const { t } = useCaseInsensitiveTranslation();
   const history = useHistory();
   const dispatch = useDispatch()
   const logoutClickHandler = () => {
@@ -21,12 +23,12 @@ const Sibebar = (props) => {
         <div>
           <li>
             <Link className="navLink" to="/dashboard">
-              <i className="far fa-file-alt"></i>  My Application
+              <i className="far fa-file-alt"></i>  {t("My Application")}
             </Link>
           </li>
           <li>
             <Link className="navLink" to="/MyProfile">
-              <i className="fas fa-user"></i>  My Profile
+              <i className="fas fa-user"></i>  {t("My Profile")}
             </Link>
           </li>
           {/* <li>
@@ -85,7 +87,7 @@ const Sibebar = (props) => {
         </div>
         <div style={{ "margin": "20px 10px 20px 10px" }}>
           <li onClick={logoutClickHandler}>
-            <i className="fas fa-sign-out-alt"></i> Logout
+            <i className="fas fa-sign-out-alt"></i> {t("Logout")}
           </li>
         </div>
       </ul>

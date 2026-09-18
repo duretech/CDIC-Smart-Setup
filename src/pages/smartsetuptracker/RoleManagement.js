@@ -13,8 +13,10 @@ import Swal from "sweetalert2";
 import _ from "underscore";
 import toast, { Toaster } from 'react-hot-toast';
 import { baseUrl, baseName, adminModuleName } from "../../util/urls";
+import useCaseInsensitiveTranslation from '../../hooks/useCaseInsensitiveTranslation';
 
 const RoleManagement = () => {
+  const { t } = useCaseInsensitiveTranslation();
   const history = useHistory();
   const userTemplate = useSelector((state) => state.programDetails.userTemplate);
   const [roles, setRoles] = useState([]);
@@ -366,7 +368,7 @@ const RoleManagement = () => {
         userTemplate.programstages.forEach(stage => {
           const stageKey = stage.keyname;
           initialStageAccess[stageKey] = {};
-          let row = { stage: stageKey };
+          let row = { stage: t(stageKey) };
 
           console.log(`\n🔍 Processing stage: ${stageKey}`);
           console.log(`   userGroupAccesses:`, stage.userGroupAccesses);
@@ -404,7 +406,7 @@ const RoleManagement = () => {
             //   isRoleAssigned = true;
             // }
 
-            console.log(`   ${roleName}: ${isRoleAssigned ? '✓ CHECKED' : '✗ UNCHECKED'}`);
+            //console.log(`   ${roleName}: ${isRoleAssigned ? '✓ CHECKED' : '✗ UNCHECKED'}`);
 
             initialUserAccess[roleName][stageKey] = isRoleAssigned;
             initialStageAccess[stageKey][roleName] = isRoleAssigned;
@@ -513,7 +515,7 @@ const RoleManagement = () => {
         masterMenuList.forEach(menuItem => {
           const menuKey = menuItem.name;
           initialMenuAccess[menuKey] = {};
-          let row = { menuItem: menuKey, sortOrder: menuItem.sortOrder };
+          let row = { menuItem: t(menuKey), sortOrder: menuItem.sortOrder };
 
           menuRolesToDisplay.forEach(roleObject => {
             const roleName = roleObject.displayName;
@@ -521,8 +523,8 @@ const RoleManagement = () => {
             // Properly read from roleBasedData
             const roleMenuData = roleBasedData[roleName] || [];
 
-            console.log(`Checking role: ${roleName}, menuItem: ${menuKey}`);
-            console.log(`  Role menu data:`, roleMenuData);
+            //console.log(`Checking role: ${roleName}, menuItem: ${menuKey}`);
+            //console.log(`  Role menu data:`, roleMenuData);
 
             // Find if this menu item exists for this role
             const existingMenuItem = roleMenuData.find(item => item.name === menuKey);
@@ -572,8 +574,8 @@ const RoleManagement = () => {
 
     if (!isAddNewClientEnabled) {
       Swal.fire({
-        title: "Access Restricted",
-        text: `"Add New Patient" must be enabled for ${roleName} before selecting program stages.`,
+        title: t("Access Restricted"),
+        text: `${t('"Add New Patient" must be enabled for')} ${roleName} ${t("before selecting program stages")}.`,
         icon: "warning"
       });
       return;
@@ -865,10 +867,10 @@ const RoleManagement = () => {
 
       const selectedMenuCount = selectedAccess.length;
       const menuMessage = selectedMenuCount > 0
-        ? ` with ${selectedMenuCount} menu item${selectedMenuCount > 1 ? 's' : ''} pre-selected`
+        ? ` ${t("with")} ${selectedMenuCount} ${t("menu item")}${selectedMenuCount > 1 ? t('s') : ''} ${t("pre-selected")}`
         : '';
 
-      toast.success(`Successfully created role "${newRole.trim()}" and user group in DHIS2${menuMessage}`);
+      toast.success(`${t("Successfully created role")} "${newRole.trim()}" ${t("and user group in DHIS2")}${menuMessage}`);
 
       setNewRole("");
       // setSelectedAccess([]);
@@ -877,7 +879,7 @@ const RoleManagement = () => {
 
     } catch (error) {
       console.error("Error creating role:", error);
-      toast.error(`Failed to create role: ${error.response?.data?.message || error.message}`);
+      toast.error(`${t("Failed to create role")}: ${error.response?.data?.message || error.message}`);
     } finally {
       dispatch(setLoader(false));
       setIsAddingRole(false);
@@ -892,10 +894,10 @@ const RoleManagement = () => {
     if (!isAddNewClientEnabled) {
       // Show warning and prevent stage selection
       Swal.fire({
-        title: "Access Restricted",
-        text: `"Add New Patient" menu item must be enabled for ${role} before selecting program stages.`,
+        title: t("Access Restricted"),
+        text: `${t('"Add New Patient" menu item must be enabled for')} ${role} ${t("before selecting program stages")}.`,
         icon: "warning",
-        confirmButtonText: "OK"
+        confirmButtonText: t("OK")
       });
       return; // BLOCK stage selection
     }
@@ -1001,7 +1003,7 @@ const RoleManagement = () => {
   const columns = [
     {
       dataField: "stage",
-      text: "Program Stage",
+      text: t("Program Stage"),
       headerStyle: {
         fontWeight: "bold",
         minWidth: '200px',
@@ -1048,7 +1050,7 @@ const RoleManagement = () => {
                 minWidth: '80px'
               }}
             >
-              {allStagesSelected ? "Deselect All" : "Select All"}
+              {allStagesSelected ? t("Deselect All") : t("Select All")}
             </Button>
           </div>
         ),
@@ -1161,7 +1163,7 @@ const RoleManagement = () => {
   const menuColumns = [
     {
       dataField: "menuItem",
-      text: "Menu Item",
+      text: t("Menu Item"),
       headerStyle: {
         fontWeight: "bold",
         minWidth: '200px',
@@ -1172,7 +1174,7 @@ const RoleManagement = () => {
     },
     {
       dataField: 'sortOrder',
-      text: 'Sort Order',
+      text: t('Sort Order'),
       headerStyle: {
         fontWeight: "bold",
         minWidth: '200px',
@@ -1181,7 +1183,7 @@ const RoleManagement = () => {
       },
       style: { textAlign: 'center', verticalAlign: 'middle', padding: '10px' },
       formatter: (cell, row, rowIndex) => (
-        console.log("Rendering sortOrder for row:", row, "at index:", rowIndex),
+        //console.log("Rendering sortOrder for row:", row, "at index:", rowIndex),
         <input
           type="number"
           defaultValue={row.menuItem == "Home" ? 1 : row.menuItem == "Logout" ? 999 : parseInt(row.sortOrder) ?? ''}
@@ -1213,25 +1215,25 @@ const RoleManagement = () => {
               newVal = '2';
               e.target.value = newVal;
               showAlert = true;
-              alertMessage = 'Sort order cannot be empty. Value has been set to 2.';
+              alertMessage = t('Sort order cannot be empty. Value has been set to 2.');
             } else if (parseInt(newVal) < 2) {
               newVal = '2';
               e.target.value = newVal;
               showAlert = true;
-              alertMessage = 'Sort order must be at least 2. Value has been set to 2.';
+              alertMessage = t('Sort order must be at least 2. Value has been set to 2.');
             } else if (parseInt(newVal) > 998) {
               newVal = '998';
               e.target.value = newVal;
               showAlert = true;
-              alertMessage = 'Sort order must not exceed 998. Value has been set to 998.';
+              alertMessage = t('Sort order must not exceed 998. Value has been set to 998.');
             }
 
             if (showAlert) {
               Swal.fire({
-                title: "Value Adjusted",
-                text: alertMessage,
+                title: t("Value Adjusted"),
+                text: t(alertMessage),
                 icon: "info",
-                confirmButtonText: "OK"
+                confirmButtonText: t("OK")
               });
             }
 
@@ -1289,7 +1291,7 @@ const RoleManagement = () => {
                 minWidth: '80px'
               }}
             >
-              {allMenusSelected ? "Deselect All" : "Select All"}
+              {allMenusSelected ? t("Deselect All") : t("Select All")}
             </Button>
           </div>
         ),
@@ -1661,21 +1663,21 @@ const refreshDataAfterUpdate = async (orguid) => {
 
     // Check for invalid entries first
     if (invalidEntries.length > 0) {
-      let message = '<div style="text-align: left;"><strong>Invalid sort orders found:</strong><br><br>';
+      let message = `<div style="text-align: left;"><strong>${t("Invalid sort orders found")}:</strong><br><br>`;
       invalidEntries.forEach(entry => {
         message += `• <strong>${entry.menuItem}</strong>: ${entry.issue}`;
         if (entry.currentValue !== 'empty') {
-          message += ` (Current value: ${entry.currentValue})`;
+          message += ` (${t("Current value")}: ${entry.currentValue})`;
         }
         message += '<br>';
       });
       message += '</div>';
 
       Swal.fire({
-        title: "Invalid Sort Orders",
+        title: t("Invalid Sort Orders"),
         html: message,
         icon: "error",
-        confirmButtonText: "OK",
+        confirmButtonText: t("OK"),
         width: '600px'
       });
 
@@ -1683,17 +1685,17 @@ const refreshDataAfterUpdate = async (orguid) => {
     }
 
     if (duplicates.length > 0) {
-      let message = "Duplicate sort orders found:\n\n";
+      let message = t("Duplicate sort orders found")+":\n\n";
       duplicates.forEach(dup => {
-        message += `Sort Order ${dup.sortOrder}: ${dup.items.join(' and ')}\n`;
+        message += `${t("Sort Order")} ${dup.sortOrder}: ${dup.items.join(' '+t('and')+' ')}\n`;
       });
-      message += "\nPlease assign unique sort orders before submitting.";
+      message += "\n"+t("Please assign unique sort orders before submitting.");
 
       Swal.fire({
-        title: "Duplicate Sort Orders",
+        title: t("Duplicate Sort Orders"),
         html: message.replace(/\n/g, '<br>'),
         icon: "error",
-        confirmButtonText: "OK"
+        confirmButtonText: t("OK")
       });
 
       console.log("Duplicate rows at indices:", duplicateIndices);
@@ -1842,7 +1844,7 @@ const refreshDataAfterUpdate = async (orguid) => {
             refreshDataAfterUpdate(null);
           });
         } else {
-          toast.success('Program details updated sucessfully', {
+          toast.success(t('Program details updated sucessfully'), {
             style: {
               border: '1px solid #44546A',
               padding: '16px',
@@ -1855,7 +1857,7 @@ const refreshDataAfterUpdate = async (orguid) => {
       }).catch(error => {
         dispatch(setLoader(false));
         console.error("❌ Update error:", error);
-        toast.error('Failed to update program details');
+        toast.error(t('Failed to update program details'));
       });
     } else {
       // Publish logic
@@ -1891,7 +1893,7 @@ const refreshDataAfterUpdate = async (orguid) => {
       }).catch(error => {
         console.log(error);
         dispatch(setLoader(false));
-        toast.error('Failed to publish program details');
+        toast.error(t('Failed to publish program details'));
       });
     }
   }
@@ -2261,7 +2263,7 @@ const refreshDataAfterUpdate = async (orguid) => {
       if (sortOrder === '') {
         invalidEntries.push({
           menuItem: item.menuItem,
-          issue: 'Sort order cannot be empty',
+          issue: t('Sort order cannot be empty'),
           currentValue: 'empty'
         });
         return;
@@ -2273,7 +2275,7 @@ const refreshDataAfterUpdate = async (orguid) => {
       if (sortOrderNum < 2) {
         invalidEntries.push({
           menuItem: item.menuItem,
-          issue: 'Sort order must be at least 2',
+          issue: t('Sort order must be at least 2'),
           currentValue: sortOrder
         });
         return;
@@ -2282,7 +2284,7 @@ const refreshDataAfterUpdate = async (orguid) => {
       if (sortOrderNum > 998) {
         invalidEntries.push({
           menuItem: item.menuItem,
-          issue: 'Sort order must not exceed 998',
+          issue: t('Sort order must not exceed 998'),
           currentValue: sortOrder
         });
         return;
@@ -2319,7 +2321,7 @@ const refreshDataAfterUpdate = async (orguid) => {
             className="btn wizard-btnb ml-3"
             onClick={handleBackNavigation}
           >
-            Back
+            {t("Back")}
           </button>
           <div>
             <button
@@ -2329,7 +2331,7 @@ const refreshDataAfterUpdate = async (orguid) => {
               type="button"
               className="btn wizard-btnn mr-4"
             >
-              {storeState.user.isEdit ? "Update" : "Publish"}
+              {storeState.user.isEdit ? t("Update") : t("Publish")}
             </button>
           </div>
         </div>
@@ -2364,7 +2366,7 @@ const refreshDataAfterUpdate = async (orguid) => {
                         backgroundColor: 'transparent'
                       }}
                     >
-                      Menu Items
+                      {t("Menu Items")}
                     </Nav.Link>
                   </Nav.Item>
                   <Nav.Item className={`nav-item ${internalActiveTab === 'stages' ? 'active' : ''}`} style={{
@@ -2383,13 +2385,13 @@ const refreshDataAfterUpdate = async (orguid) => {
                         backgroundColor: 'transparent'
                       }}
                     >
-                      Program Stages
+                      {t("Program Stages")}
                     </Nav.Link>
                   </Nav.Item>
 
                 </Nav>
                 <Button disabled={!storeState.user.isEdit} className="btn btn-primary" onClick={() => setAddNewModal(true)}>
-                  Add Role
+                  {t("Add Role")}
                 </Button>
               </div>
 
@@ -2413,7 +2415,7 @@ const refreshDataAfterUpdate = async (orguid) => {
                     )}
                     {menuTableData.length === 0 && (
                       <div className="text-center text-muted p-4">
-                        <p>No menu items found. Please ensure roleBasedArray contains menu configuration.</p>
+                        <p>{t("No menu items found. Please ensure roleBasedArray contains menu configuration")}.</p>
                       </div>
                     )}
                   </div>
@@ -2432,7 +2434,7 @@ const refreshDataAfterUpdate = async (orguid) => {
             className="btn wizard-btnb ml-3"
             onClick={handleBackNavigation}
           >
-            Back
+            {t("Back")}
           </button>
           <button
             onClick={() => { publishCall() }}
@@ -2441,7 +2443,7 @@ const refreshDataAfterUpdate = async (orguid) => {
             type="button"
             className="btn wizard-btnn mr-4"
           >
-            {storeState.user.isEdit ? "Update" : "Publish"}
+            {storeState.user.isEdit ? t("Update") : t("Publish")}
           </button>
         </div>
       </div>
@@ -2525,11 +2527,11 @@ const refreshDataAfterUpdate = async (orguid) => {
 
       <Modal data-backdrop="static" size="lg" data-keyboard="false" show={showModal} onHide={handleClose}>
         <Modal.Header className="p-2" closeButton>
-          <Modal.Title>Registry & Admin Module URL</Modal.Title>
+          <Modal.Title>{t("Registry & Admin Module URL")}</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <Form.Group className="mb-3">
-            <Form.Label><strong>Registry/WebApp Link:</strong></Form.Label>
+            <Form.Label><strong>{t("Registry/WebApp Link")}:</strong></Form.Label>
             <InputGroup>
               <Form.Control
                 type="text"
@@ -2538,7 +2540,7 @@ const refreshDataAfterUpdate = async (orguid) => {
                 onClick={e => e.target.select()}
               />
               <Button variant="outline-secondary" onClick={handleOpen}>
-                Open
+                {t("Open")}
               </Button>
             </InputGroup>
           </Form.Group>
@@ -2553,7 +2555,7 @@ const refreshDataAfterUpdate = async (orguid) => {
                 onClick={e => e.target.select()}
               />
               <Button variant="outline-secondary" onClick={handleAdminModuleOpen}>
-                Open
+                {t("Open")}
               </Button>
             </InputGroup>
           </Form.Group>
@@ -2585,7 +2587,7 @@ const refreshDataAfterUpdate = async (orguid) => {
         </Modal.Body>
         <Modal.Footer className="p-2">
           <Button className="btn wizard-btnn btn-sm mr-4" variant="primary" onClick={handleClose}>
-            Close
+            {t("Close")}
           </Button>
         </Modal.Footer>
       </Modal>

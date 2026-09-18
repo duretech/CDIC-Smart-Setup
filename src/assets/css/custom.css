@@ -1995,3 +1995,37 @@ input:checked + .slider:before {
   margin-top: 0px !important;
   padding-top: 5px !important;
 }
+
+.language-dropdown {
+    margin-right: 10px;
+}
+
+.language-toggle {
+    color: #002677 !important;
+    padding: 8px 10px;
+    text-decoration: none !important;
+}
+
+.language-toggle::after {
+    margin-left: 5px;
+}
+
+.language-dropdown .dropdown-menu {
+    min-width: 180px;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.language-dropdown .dropdown-item {
+    padding: 10px 12px;
+}
+
+.language-dropdown .dropdown-item.active {
+    background-color: #f5f5f5;
+    color: #000;
+}
+
+.language-dropdown .dropdown-toggle::after{
+  color: #fff;
+}
+

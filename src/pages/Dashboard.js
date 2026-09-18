@@ -13,8 +13,10 @@ import AlertsStep from './smartsetup/AlertsStep';
 import WorkflowStep from './smartsetup/WorkflowStep';
 import imgurl from '../assets/images/imgUrl';
 import API from "../util";
+import useCaseInsensitiveTranslation from '../hooks/useCaseInsensitiveTranslation'
 
 const Dashboard = () => {
+    const { t } = useCaseInsensitiveTranslation();
     const [validSteps,setValidSteps] = useState({"step1":false,"step2":false,"step3":false,"step4":false,"step5":false})
     const [inProgress,setInProgress] = useState(false)
     const userStoreState = useSelector((state)=> state.user)
@@ -62,11 +64,11 @@ const Dashboard = () => {
                 <ul className="list-unstyled components">
                     <a href="/smartsetup/#/userhome" className="dashboard">
                         <li className="active"><a href="#"><i className="far fa-file-alt">
-                        </i> My Application </a>
+                        </i> {t("My Application")} </a>
                         </li>
                     </a>
                     <a href="/smartsetup/#/userprofile" className="dashboard">
-                        <li><a href="#"><i className="fas fa-user"></i> My Profile </a>
+                        <li><a href="#"><i className="fas fa-user"></i> {t("My Profile")} </a>
                         </li>
                     </a>
                     <a href="/smartsetup/#/upload" className="">
@@ -104,7 +106,7 @@ const Dashboard = () => {
                         </li>
                     </a>
                     <li><a href="javascript:void(0)">
-                        <i className="fas fa-sign-out-alt"></i> Logout
+                        <i className="fas fa-sign-out-alt"></i> {t("Logout")}
                     </a>
                     </li>
                 </ul>

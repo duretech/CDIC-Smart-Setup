@@ -4,9 +4,10 @@ import { Card, Button, Form, Tabs, Tab, Accordion } from 'react-bootstrap';
 import { useSelector, useDispatch } from 'react-redux';
 import { setActiveTab } from '../../redux/actions/userAction'
 import programJson from '../../assets/data/usertemplate.json'
-
+import useCaseInsensitiveTranslation from "../../hooks/useCaseInsensitiveTranslation";
 
 const ServicesStep = () => {
+    const { t } = useCaseInsensitiveTranslation();
     const dispatch = useDispatch();
     const [stageArray, setStageArray] = useState(programJson.data[0].programtemplate.application[0].programs[0].stages)
     const [stageRenderKey, setStageRenderKey] = useState(0)
@@ -109,8 +110,8 @@ const ServicesStep = () => {
         <>
             <div className="row pt-1">
                 <div className="col-12 bnBtn">
-                    <button tabIndex="-1" type="button" className="btn wizard-btnb  ml-3" onClick={() => dispatch(setActiveTab('step2'))}>Back</button>
-                    <button tabIndex="-1" type="button" className="btn wizard-btnn  mr-3" onClick={() => dispatch(setActiveTab('step4'))}>Next</button>
+                    <button tabIndex="-1" type="button" className="btn wizard-btnb  ml-3" onClick={() => dispatch(setActiveTab('step2'))}>{t("Back")}</button>
+                    <button tabIndex="-1" type="button" className="btn wizard-btnn  mr-3" onClick={() => dispatch(setActiveTab('step4'))}>{t("Next")}</button>
                 </div>
             </div>
             <div className="row mb-2 ml-2">
@@ -514,8 +515,8 @@ const ServicesStep = () => {
 
             <div className="row pt-1 mb-4">
                 <div className="col-12 bnBtn">
-                    <button tabIndex="-1" type="button" className="btn wizard-btnb  ml-3" onClick={() => dispatch(setActiveTab('step2'))}>Back</button>
-                    <button tabIndex="-1" type="button" className="btn wizard-btnn  mr-3" onClick={() => dispatch(setActiveTab('step4'))}>Next
+                    <button tabIndex="-1" type="button" className="btn wizard-btnb  ml-3" onClick={() => dispatch(setActiveTab('step2'))}>{t("Back")}</button>
+                    <button tabIndex="-1" type="button" className="btn wizard-btnn  mr-3" onClick={() => dispatch(setActiveTab('step4'))}>{t("Next")}
                     </button>
                 </div>
             </div>
