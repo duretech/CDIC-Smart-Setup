@@ -223,7 +223,7 @@ const ServicesStep = () => {
             tanslation.property == "NAME" &&
             tanslation.locale == localStorage.getItem("locale")
         );
-        if (label.length > 0) {
+        if (label.length > 0 && label[0].value) {
           return label[0].value;
         } else {
         return variable.name
@@ -2778,7 +2778,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                   variant="link"
                                   eventKey={`sec_unmapped`}
                                 >
-                                  <i className={`fas mr-2 ${defaultActiveKey === `sec_unmapped` ? "fa-minus" : "fa-plus"}`}></i> Unmapped Questions
+                                  <i className={`fas mr-2 ${defaultActiveKey === `sec_unmapped` ? "fa-minus" : "fa-plus"}`}></i> {t("Unmapped Questions")}
                                 </Accordion.Toggle>
                               </Col>
                               <Col lg={3}>
@@ -2804,8 +2804,8 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                   {/* First filtering the elements on the basis of programStageSectionFlag and then mapping them to the table */}
                                   {stage.dataelements.filter(de => de.programStageSectionFlag === false && !de.isCheckboxOption).map((dataElement, elementIndex) => {
                                     return <tr className={checkServiceQuestionForDisable(stage.name, dataElement.name)} key={`elm2_${elementIndex}`}>
-                                      <td>{dataElement.name}</td>
-                                      <td className="texttablestyle">{dataElement.attributeRefType}</td>
+                                      <td>{getTranslatedLabels(dataElement)}</td>
+                                      <td className="texttablestyle">{t(dataElement.attributeRefType)}</td>
                                       <td className="texttablestyle">{dataElement.mandatory == 'true' || dataElement.mandatory == true ? t("Yes") : t("No")}</td>
                                       <td>{getCoreTypeValue(dataElement)}</td>
                                       <td className="td-actions justify-content-center">
@@ -4109,7 +4109,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                               {
                                 (formRef.current != null && (formRef.current.values.attributeRefType == 'optionset' || formRef.current.values.attributeRefType == 'checkbox')) ?
                                   <>
-                                    <p>Option list</p>
+                                    <p>{t("Option list")}</p>
                                     {optionsArray.map((el, id) => {
                                       if (idx == 0) {
                                         return (
@@ -4523,7 +4523,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                 if (!stage?.dataelements) {
                                   return (
                                     <>
-                                      <Form.Label className="label">Parent question</Form.Label>
+                                      <Form.Label className="label">{t("Parent question")}</Form.Label>
                                       <Form.Control as="select" disabled>
                                         <option>{t("Select a stage first")}</option>
                                       </Form.Control>
@@ -4548,7 +4548,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
 
                                 return (
                                   <>
-                                    <Form.Label className="label">Parent question</Form.Label>
+                                    <Form.Label className="label">{t("Parent question")}</Form.Label>
 
                                     <Form.Control
                                       as="select"
@@ -4582,7 +4582,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                               {({ field, meta }) => {
                                 return (
                                   <>
-                                    <Form.Label>Dependent Value</Form.Label>
+                                    <Form.Label>{t("Dependent Value")}</Form.Label>
                                     <Form.Control as="select" {...field}>
                                       <option>-</option>
 
@@ -4615,7 +4615,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                     </Form.Control>
                                       {isSubmitDisabled && (
                                         <Form.Text style={{ color: "red", fontSize: 12 }}>
-                                          Dependent Value is required when a Parent Question is selected.
+                                          {t("Dependent Value is required when a Parent Question is selected")}.
                                         </Form.Text>
                                       )}
                                   </>

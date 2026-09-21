@@ -2546,7 +2546,7 @@ const refreshDataAfterUpdate = async (orguid) => {
           </Form.Group>
           <hr />
           <Form.Group className="mb-3">
-            <Form.Label><strong>Admin Module Link:</strong></Form.Label>
+            <Form.Label><strong>{t("Admin Module Link")}:</strong></Form.Label>
             <InputGroup>
               <Form.Control
                 type="text"

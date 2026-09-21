@@ -153,7 +153,7 @@ const RegistrationStep = () => {
             tanslation.property == "NAME" &&
             tanslation.locale == localStorage.getItem("locale")
         );
-        if (label.length > 0) {
+        if (label.length > 0 && label[0].value) {
           return label[0].value;
         } else {
         return variable.name
