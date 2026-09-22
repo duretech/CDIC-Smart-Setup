@@ -12,8 +12,12 @@ const useCaseInsensitiveTranslation = () => {
                 "translation"
             ) || {};
 
+        const lookupKeys = [key];
+        if (key === "Select...") lookupKeys.push("Select");
+        if (key === "Select") lookupKeys.push("Select...");
+
         const foundKey = Object.keys(resources).find(
-            item => item.toLowerCase() === key.toLowerCase()
+            item => lookupKeys.some(lookupKey => item.toLowerCase() === lookupKey.toLowerCase())
         );
 
         return foundKey
