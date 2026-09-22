@@ -749,16 +749,16 @@ const RoleManagement = () => {
     let isValid = true;
 
     if (!newRole.trim()) {
-      setRoleNameError("Role name is required");
+      setRoleNameError(t("Role name is required"));
       isValid = false;
     } else if (newRole.trim().length < 2) {
-      setRoleNameError("Role name must be at least 2 characters");
+      setRoleNameError(t("Role name must be at least 2 characters"));
       isValid = false;
     } else if (newRole.trim().toLowerCase().includes('patient')) {
-      setRoleNameError("Role name cannot contain 'patient'");
+      setRoleNameError(t("Role name cannot contain 'patient'"));
       isValid = false;
     } else if (roles.some(role => role.displayName.toLowerCase() === newRole.trim().toLowerCase())) {
-      setRoleNameError("Role name already exists");
+      setRoleNameError(t("Role name already exists"));
       isValid = false;
     } else {
       setRoleNameError("");
@@ -2484,16 +2484,16 @@ const refreshDataAfterUpdate = async (orguid) => {
         setRoleNameError('');
       }}>
         <Modal.Header closeButton>
-          <Modal.Title>Add New Role</Modal.Title>
+          <Modal.Title>{t("Add New Role")}</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <Form.Group>
             <Form.Label>
-              Role Name <span style={{ color: 'red' }}>*</span>
+              {t("Role Name")} <span style={{ color: 'red' }}>*</span>
             </Form.Label>
             <Form.Control
               type="text"
-              placeholder="Enter role name"
+              placeholder={t("Enter role name")}
               value={newRole}
               onChange={(e) => {
                 setNewRole(e.target.value);
@@ -2542,14 +2542,14 @@ const refreshDataAfterUpdate = async (orguid) => {
             }}
             disabled={isAddingRole}
           >
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button
             variant="primary"
             onClick={handleAddRole}
             disabled={isAddingRole}
           >
-            {isAddingRole ? 'Adding...' : 'Add'}
+            {isAddingRole ? t('Adding...') : t('Add')}
           </Button>
         </Modal.Footer>
       </Modal>

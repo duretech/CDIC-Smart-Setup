@@ -19,7 +19,7 @@ const animatedComponents = makeAnimated();
 const disabledArray = ['Gender', 'UIC', 'Client type', 'First name', 'Phone number (permanent)', 'QR code', 'Others', 'Age', 'Surname']
 
 const RegistrationStep = () => {
-  const { t } = useCaseInsensitiveTranslation();
+  const { t, i18n } = useCaseInsensitiveTranslation();
   const formRef = useRef(null);
   const dispatch = useDispatch();
   const storeState = useSelector((state) => state)
@@ -112,7 +112,7 @@ const RegistrationStep = () => {
   const addNewSectionFormRef = useRef(null);
   const [addNewSectionToggle, setaddNewSectionToggle] = useState(false)
   const addNewSectionObjectSchema = Yup.object().shape({
-    name: Yup.string().required('Name is required'),
+    name: Yup.string().required(t('Name is required')),
   })
   // Variable for Section render
   const sectionFormRef = useRef(null);
@@ -167,6 +167,24 @@ const RegistrationStep = () => {
     }catch(e){
         return variable?.name
     }
+  };
+
+  const resolveFullAttribute = (attr) => {
+    if (!attr) return attr;
+    const attrId = attr.trackedEntityAttributeId || attr.id || attr.name;
+    return attribuetArray.find(a =>
+      a.trackedEntityAttributeId === attrId ||
+      a.id === attrId ||
+      a.name === attrId ||
+      a.orignalname === attrId ||
+      a.orignalname === attr.description ||
+      a.name === attr.name
+    ) || attr;
+  };
+
+  const getSelectLabel = (attr) => {
+    const full = resolveFullAttribute(attr);
+    return getTranslatedLabels(full) || full?.name || full?.orignalname || attr.label || attr.displayName || attr.name;
   };
 
   const getOptionTranslation = (option, translationOptions) => {
@@ -351,16 +369,15 @@ const RegistrationStep = () => {
         })
         .map(attr => ({
           value: attr.trackedEntityAttributeId || attr.id || attr.name,
-          label: attr.name || attr.displayName
+          label: getSelectLabel(attr)
         }));
-
       setOptions(availableOptions);
 
       // Pre-select the questions already in this section
       const sectionOptions = section
         ? section.trackedEntityAttributes.map(attr => ({
           value: attr.id || attr.trackedEntityAttributeId || attr.name,
-          label: attr.name || attr.displayName
+          label: getSelectLabel(attr)
         }))
         : [];
       setSelectedOptions(sectionOptions);
@@ -370,13 +387,13 @@ const RegistrationStep = () => {
         .filter(attr => attr.programSectionFlag === false && attr.trackedEntityAttributeId)
         .map(attr => ({
           value: attr.trackedEntityAttributeId || attr.id || attr.name,
-          label: attr.name || attr.displayName
+          label: getSelectLabel(attr)
         }));
 
       setOptions(unmappedOptions);
       setSelectedOptions([]);
     }
-  }, [selectedSection, programSections, attribuetArray, refreshTrigger]);
+  }, [selectedSection, programSections, attribuetArray, refreshTrigger, i18n.language]);
 
   const handleSectionChange = (event) => {
     const sectionName = event.target.value;
@@ -466,12 +483,21 @@ const RegistrationStep = () => {
     });
 
     // Map selected options to the required format with sortOrder
-    const options = selectedOptions.map((option, index) => ({
-      id: option.value,  // This matches attr.trackedEntityAttributeId
-      name: option.label,
-      displayName: option.label,
-      sortOrder: index + 1,
-    }));
+    const options = selectedOptions.map((option, index) => {
+      const fullAttr = attribuetArray.find(a =>
+        a.trackedEntityAttributeId === option.value ||
+        a.id === option.value ||
+        a.name === option.value ||
+        a.orignalname === option.value
+      );
+      const originalName = fullAttr?.name || fullAttr?.orignalname || option.label;
+      return {
+        id: option.value,  // This matches attr.trackedEntityAttributeId
+        name: originalName,
+        displayName: originalName,
+        sortOrder: index + 1,
+      };
+    });
 
     // Get IDs of currently selected attributes
     const selectedIds = selectedOptions.map(option => option.value);
@@ -589,7 +615,7 @@ const RegistrationStep = () => {
 
     const hasEmptyOption = optionsArray.some(option => option.trim() === "");
     if (hasEmptyOption) {
-      setOptionsError("Please fill in all options. No options should be empty!");
+      setOptionsError(t("Please fill in all options. No options should be empty")+"!");
       return;
     }
 
@@ -637,7 +663,7 @@ const RegistrationStep = () => {
 
     if (values.type == 'optionset') {
       if (optionsArray.length == 0) {
-        setOptionsError(t("At least one option is required."));
+        setOptionsError(t("At least one option is required")+".");
         return
       }
       if (optionsArray.length !== 0) {
@@ -648,7 +674,7 @@ const RegistrationStep = () => {
     }
     else if (values.type == 'checkbox') {
       if (optionsArray.length == 0) {
-        setOptionsError(t("At least one option is required."));
+        setOptionsError(t("At least one option is required")+".");
         return
       }
       if (optionsArray.length !== 0) {
@@ -1006,7 +1032,8 @@ const RegistrationStep = () => {
     const item = attribuetArray.find(
       (element) => element.orignalname === originalName || element.name === originalName
     );
-    return item?.name || originalName;
+    
+    return getTranslatedLabels(item) || item?.name || originalName;
   };
 
   // Deleting a Question
@@ -1083,7 +1110,7 @@ const RegistrationStep = () => {
             <b>${t("Child Questions")}:</b> ${childList || "None"}<br/><br/>
           `;
       }
-
+      
       // If question is child
       if (childRule) {
         message += `
@@ -2278,7 +2305,7 @@ const RegistrationStep = () => {
                                               // Check if there's an empty option in optionsArray
                                               const hasEmptyOption = optionsArray.some(option => option.trim() === "");
                                               if (hasEmptyOption) {
-                                                setOptionsError("Please fill in all options before adding a new one.");
+                                                setOptionsError(t("Please fill in all options before adding a new one")+".");
                                                 return;
                                               }
 
@@ -2663,7 +2690,7 @@ const RegistrationStep = () => {
                               opacity: isSubmitDisabled ? 0.6 : 1,
                               cursor: isSubmitDisabled ? "not-allowed" : "pointer",
                             }}>
-                            {isEditQuestion ? 'Update' : 'Add'}
+                            {isEditQuestion ? t('Update') : t('Add')}
                           </Button>
                         </div>
 
@@ -2845,7 +2872,7 @@ const RegistrationStep = () => {
                                     >
                                       <option value="">{t("Select Section")}</option>
                                       {programSections.filter(section => section.id).map(section => {
-                                        return <option value={section.name}>{section.name}</option>
+                                        return <option value={section.name}>{t(section.name)}</option>
                                       })}
                                       {/* <option value="checkbox">Checkbox Options</option> */}
                                     </select>
@@ -2865,6 +2892,7 @@ const RegistrationStep = () => {
                                   <>
                                     <Form.Label className="label">{t("Select Questions")}</Form.Label>
                                     <Select
+                                      key={i18n.language}
                                       className="basic-multi-select"
                                       classNamePrefix="select"
                                       isMulti
@@ -2872,6 +2900,12 @@ const RegistrationStep = () => {
                                       options={options}
                                       onChange={handleOptionsChange}
                                       value={selectedOptions}
+                                      getOptionLabel={(option) => getSelectLabel({
+                                        trackedEntityAttributeId: option.value,
+                                        id: option.value,
+                                        name: option.value,
+                                        label: option.label
+                                      }) || option.label}
                                     // {userTemplate.selectedlanguage}
                                     //isClearable={true}
                                     //isSearchable={true}
