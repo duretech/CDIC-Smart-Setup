@@ -27,7 +27,7 @@ const animatedComponents = makeAnimated();
 const disabledArray = [];
 
 const ServicesStep = () => {
-  const { t } = useCaseInsensitiveTranslation();
+  const { t, i18n } = useCaseInsensitiveTranslation();
   const history = useHistory();
   const formRef = useRef(null);
   const dispatch = useDispatch();
@@ -239,6 +239,26 @@ const ServicesStep = () => {
     }
   };
 
+  const resolveFullDataElement = (attr) => {
+    if (!attr) return attr;
+    const attrId = attr.dataElementId || attr.id || attr.value || attr.name || attr.orignalname;
+    return currentStage?.dataelements?.find(d =>
+      d.dataElementId === attrId ||
+      d.id === attrId ||
+      d.orignalname === attrId ||
+      d.name === attrId ||
+      d.orignalname === attr.description ||
+      d.name === attr.formName ||
+      d.name === attr.label ||
+      d.orignalname === attr.label
+    ) || attr;
+  };
+
+  const getSelectLabel = (attr) => {
+    const full = resolveFullDataElement(attr);
+    return getTranslatedLabels(full) || full?.name || full?.orignalname || attr.label || attr.formName || attr.displayName || attr.name;
+  };
+
   const getOptionTranslation = (option, translationOptions) => {
       const optionData = translationOptions?.find(
           item => item[option]
@@ -397,7 +417,7 @@ let tempArr = userTemplate.programstages.map((set, id) => ({
         ) {
           let attr = {
             value: attribute.dataElementId || attribute.orignalname,
-            label: attribute.name
+            label: getSelectLabel(attribute)
           };
           unassignedDEs.push(attr);
         }
@@ -406,7 +426,7 @@ let tempArr = userTemplate.programstages.map((set, id) => ({
       setSections(sectionOptions || []);
       setUnassignedDataElements(unassignedDEs);
     }
-  }, [programStageSections, currentStage]);
+  }, [programStageSections, currentStage, i18n.language]);
 
   useEffect(() => {
     const section = programStageSections?.find(
@@ -416,36 +436,47 @@ let tempArr = userTemplate.programstages.map((set, id) => ({
     const mappedDataElements = section
       ? section.dataElements
         .map(attr => {
-          const de = currentStage?.dataelements?.find(
-            d => d.dataElementId === attr.id
+          const de = currentStage?.dataelements?.find(d =>
+            d.dataElementId === attr.id ||
+            d.id === attr.id ||
+            d.orignalname === attr.description ||
+            d.name === attr.formName ||
+            d.orignalname === attr.id
           );
           // ✅ Skip ONLY boolean child options
           if (!de || de.isCheckboxOption) {
             return null;
           }
-          return { value: attr.id, label: attr.formName };
+          return {
+            value: attr.id || de.dataElementId || de.orignalname,
+            label: getSelectLabel(de)
+          };
         })
         .filter(Boolean)
       : [];
 
-    const filteredUnassignedDataElements = unassignedDataElements.filter(attr => {
-      const dataElement = currentStage?.dataelements?.find(
-        de => (de.dataElementId || de.orignalname) === attr.value
-      );
-      return (
-        dataElement &&
-        dataElement.dataElementId &&
-        !dataElement.isCheckboxOption              // ✅ Hide only boolean child options
-      );
-    });
+    const filteredUnassignedDataElements = unassignedDataElements
+      .filter(attr => {
+        const dataElement = currentStage?.dataelements?.find(
+          de => (de.dataElementId || de.orignalname) === attr.value
+        );
+        return (
+          dataElement &&
+          dataElement.dataElementId &&
+          !dataElement.isCheckboxOption              // ✅ Hide only boolean child options
+        );
+      })
+      .map(attr => ({
+        ...attr,
+        label: getSelectLabel(attr)
+      }));
 
     setDataElements([...mappedDataElements, ...filteredUnassignedDataElements]);
     setSelectedDataElements(mappedDataElements);
-  }, [selectedSection, unassignedDataElements, userTemplate, stageArray]);
+  }, [selectedSection, unassignedDataElements, userTemplate, stageArray, currentStage, programStageSections, i18n.language]);
 
 
   const handleDataElementsChange = (selectedOptions) => {
-    console.log("Selected Data Elements:", selectedDataElements, selectedOptions);
     setSelectedDataElements(selectedOptions);
   };
 
@@ -465,13 +496,21 @@ let tempArr = userTemplate.programstages.map((set, id) => ({
     }
 
     // Map selected options to the required format with sortOrder
-    const options = selectedDataElements.map((option, index) => ({
-      id: option.value,
-      value: option.value,
-      formName: option.label,
-      description: currentStage?.dataelements.find(dE => dE.dataElementId == option.value) ? currentStage.dataelements.find(dE => dE.dataElementId == option.value).orignalname : option.label,
-      sortOrder: index + 1,
-    }));
+    const options = selectedDataElements.map((option, index) => {
+      const fullDe = currentStage?.dataelements.find(dE =>
+        dE.dataElementId == option.value ||
+        dE.id == option.value ||
+        dE.orignalname == option.value
+      );
+      const originalName = fullDe?.name || fullDe?.orignalname || option.label;
+      return {
+        id: option.value,
+        value: option.value,
+        formName: originalName,
+        description: fullDe?.orignalname || option.label,
+        sortOrder: index + 1,
+      };
+    });
 
     // Get IDs of currently selected dataElements
     const selectedIds = selectedDataElements.map(option => option.value);
@@ -746,14 +785,14 @@ let tempArr = userTemplate.programstages.map((set, id) => ({
           (option) => option.trim() === "" || option.trim().length < 2
         );
         if (hasInvalidOption) {
-          setOptionsError("Please fill in all options. Each option must have at least 2 characters!");
+          setOptionsError(t("Please fill in all options. Each option must have at least 2 characters")+".");
           return;
         }
 
 
         if (values.attributeRefType == 'optionset') {
           if (optionsArray.length == 0) {
-            setOptionsError("At least one option is required.");
+            setOptionsError(t("At least one option is required")+".");
             return;
           }
           setOptionsError('');
@@ -785,7 +824,7 @@ let tempArr = userTemplate.programstages.map((set, id) => ({
           }
         } else if (values.attributeRefType == 'checkbox') {
           if (optionsArray.length == 0) {
-            setOptionsError("At least one option is required.");
+            setOptionsError("At least one option is required"+".");
             return;
           }
           setOptionsError('');
@@ -1318,11 +1357,11 @@ const pushQuestionToStage = (values) => {
       (opt) => opt.trim() === "" || opt.trim().length < 2
     );
     if (hasInvalidOption) {
-      setOptionsError("Please fill in all options. Each option must have at least 2 characters!");
+      setOptionsError(t("Please fill in all options. Each option must have at least 2 characters")+"!");
       return;
     }
     if (optionsArray.length === 0) {
-      setOptionsError("At least one option is required.");
+      setOptionsError(t("At least one option is required")+".");
       return;
     }
     setOptionsError("");
@@ -1873,7 +1912,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
     }, 0);
   };
 
-  const getNameByOriginalName = (originalName,data) => { const item = data.find( (element) => element.orignalname === originalName ); return item?.name || originalName; };
+  const getNameByOriginalName = (originalName,data) => { const item = data.find( (element) => element.orignalname === originalName ); return getTranslatedLabels(item) || item?.name || originalName; };
   
   const handleDeleteQuestion = (stageIndex, dataElementOrignalName, sectionIndex, dataElement, e, alldataElments) => {
     if (isSmartsetupDisabled(dataElement)) {
@@ -3788,7 +3827,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
     <>
       <div className="row">
         <div className="col-12 bnBtn">
-          <button tabIndex="-1" type="button" className="btn wizard-btnb  ml-3" onClick={() => dispatch(setActiveTab('step2'))}>Back</button>
+          <button tabIndex="-1" type="button" className="btn wizard-btnb  ml-3" onClick={() => dispatch(setActiveTab('step2'))}>{t("Back")}</button>
           <div>
             {/* Hiding Show Preview functionality  */}
             {/* <button tabIndex="-1" type="button" className="btn wizard-btnb  mr-2"
@@ -4239,7 +4278,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                             // Check if there's an empty option in optionsArray
                                             const hasEmptyOption = optionsArray.some(option => option.trim() === "");
                                             if (hasEmptyOption) {
-                                              setOptionsError("Please fill in all options before adding a new one.");
+                                              setOptionsError(t("Please fill in all options before adding a new one")+".");
                                               return;
                                             }
                                             setOptionsArray([...optionsArray, ''])
@@ -4871,10 +4910,9 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                     type='text'
                                     className='form-control'
                                     required={true}
-                                    placeholder={currentStage.name || currentStage.orignalname}
-                                    value={field.value}
-                                    // defaultValue={currentStage.name || currentStage.orignalname}
+                                    placeholder={t(currentStage.name) || t(currentStage.orignalname)}
                                     {...field}
+                                    value={t(field.value) || field.value}
                                   />
                                 </>
                               );
@@ -4907,7 +4945,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                   >
                                     <option value="">{t("Select Section")}</option>
                                     {sections.map(section => (
-                                      section.name != "Medical Therapy" && <option key={section.name} value={section.name}>{section.displayName}</option>
+                                      section.name != "Medical Therapy" && <option key={section.name} value={section.name}>{t(section.displayName)}</option>
                                     ))}
                                   </select>
                                 </>
@@ -4926,12 +4964,19 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                               <>
                                 <Form.Label className="label">{t("Select Questions")}</Form.Label>
                                 <Select
+                                  key={i18n.language}
                                   className="basic-multi-select"
                                   classNamePrefix="select"
                                   isMulti
                                   options={dataElements}
                                   onChange={handleDataElementsChange}
                                   value={selectedDataElements}
+                                  getOptionLabel={(option) => getSelectLabel({
+                                    dataElementId: option.value,
+                                    id: option.value,
+                                    name: option.label,
+                                    label: option.label
+                                  }) || option.label}
                                 />
                               </>
                             )}
@@ -4945,7 +4990,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                         {/* Single Configure Button */}
                         <div className="mt-3">
                           <Button type="submit" className="addbtn">
-                            Update
+                            {t("Update")}
                           </Button>
                         </div>
                       </Card.Body>
@@ -5179,7 +5224,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
         <div className="col-12 bnBtn">
           <button tabIndex="-1" type="button" className="btn wizard-btnb  ml-3" onClick={() => dispatch(setActiveTab('step2'))}>Back</button>
           {/* <button onClick={() => { publishCall() }} tabIndex="-1" disabled={userDetails.username == "cdicadmin@imonitorplus.com" ? true : false} type="button" className="btn wizard-btnn  mr-4" > {storeState.user.isEdit ? "Update" : "Publish"}</button> */}
-          <button onClick={() => dispatch(setActiveTab('step4'))} type="button" className="btn wizard-btnn  mr-4" > Next</button>
+          <button onClick={() => dispatch(setActiveTab('step4'))} type="button" className="btn wizard-btnn  mr-4" > {t("Next")}</button>
         </div>
       </div>
       <Modal data-backdrop="static" size="lg" data-keyboard="false" show={showModal} onHide={handleClose}>

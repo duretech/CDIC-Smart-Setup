@@ -25,7 +25,7 @@ const useCaseInsensitiveTranslation = () => {
             : key;
     };
 
-    return { t };
+    return { t, i18n };
 };
 
 export default useCaseInsensitiveTranslation;
