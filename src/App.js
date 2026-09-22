@@ -6,7 +6,7 @@ import {
   Route,
   HashRouter
 } from "react-router-dom";
-import {useEffect} from 'react'
+import {useLayoutEffect} from 'react'
 import { useSelector } from 'react-redux';
 import ProtectedRoute from './component/ProtectedRoute';
 import Home from './pages/Home';
@@ -58,23 +58,23 @@ function App() {
   `;
 
   const translations = storeState?.translation?.translations
-  //console.log("translations ",translations,storeState)
+  const savedLocale = localStorage.getItem("locale") || "en";
 
-  useEffect(() => {
-      if (!translations) return;
+  if (translations && Object.keys(translations).length) {
+    Object.keys(translations).forEach((locale) => {
+      const bundle = translations[locale]?.translation;
+      if (bundle) {
+        i18n.addResourceBundle(locale, "translation", bundle, true, true);
+      }
+    });
+  }
 
-      Object.keys(translations).forEach((locale) => {
-          i18n.addResourceBundle(
-              locale,
-              "translation",
-              translations[locale]?.translation || {},
-              true,
-              true
-          );
-      });
-
-      //i18n.changeLanguage(i18n.language);
-  }, [translations]);
+  useLayoutEffect(() => {
+    if (!translations || !Object.keys(translations).length) return;
+    if (i18n.language !== savedLocale) {
+      i18n.changeLanguage(savedLocale);
+    }
+  }, [translations, savedLocale]);
   
   return (
     <Router basename="/smartsetupv2">

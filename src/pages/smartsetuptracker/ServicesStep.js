@@ -4716,8 +4716,11 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                     type='text'
                                     className='form-control'
                                     required={true}
+                                    title={t("Please select an item")}
                                     {...field}
+                                    onInvalid={(e) => e.target.setCustomValidity(t("Please select an item"))}
                                     onChange={(e) => {
+                                      e.target.setCustomValidity("");
                                       field.onChange(e);
                                       handleSectionChange(e);
                                     }}
@@ -4747,6 +4750,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                   className="basic-multi-select"
                                   classNamePrefix="select"
                                   isMulti
+                                  placeholder={t("Select...")}
                                   options={dataElements}
                                   onChange={handleDataElementsChange}
                                   value={selectedDataElements}
