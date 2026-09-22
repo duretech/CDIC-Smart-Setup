@@ -14,9 +14,16 @@ import _ from "underscore";
 import toast, { Toaster } from 'react-hot-toast';
 import { baseUrl, baseName, adminModuleName } from "../../util/urls";
 import useCaseInsensitiveTranslation from '../../hooks/useCaseInsensitiveTranslation';
+import i18n from '../../i18n';
 
 const RoleManagement = () => {
   const { t } = useCaseInsensitiveTranslation();
+  const getMenuKey = (row) => row.menuKey || row.menuItem;
+  const isFixedMenuRow = (row) => {
+    const key = getMenuKey(row);
+    return key === "Home" || key === "Logout";
+  };
+  const getStageKey = (row) => row.stageKey || row.stage;
   const history = useHistory();
   const userTemplate = useSelector((state) => state.programDetails.userTemplate);
   const [roles, setRoles] = useState([]);
@@ -368,7 +375,7 @@ const RoleManagement = () => {
         userTemplate.programstages.forEach(stage => {
           const stageKey = stage.keyname;
           initialStageAccess[stageKey] = {};
-          let row = { stage: t(stageKey) };
+          let row = { stage: t(stageKey), stageKey };
 
           console.log(`\n🔍 Processing stage: ${stageKey}`);
           console.log(`   userGroupAccesses:`, stage.userGroupAccesses);
@@ -515,7 +522,7 @@ const RoleManagement = () => {
         masterMenuList.forEach(menuItem => {
           const menuKey = menuItem.name;
           initialMenuAccess[menuKey] = {};
-          let row = { menuItem: t(menuKey), sortOrder: menuItem.sortOrder };
+          let row = { menuItem: t(menuKey), menuKey, sortOrder: menuItem.sortOrder };
 
           menuRolesToDisplay.forEach(roleObject => {
             const roleName = roleObject.displayName;
@@ -559,6 +566,23 @@ const RoleManagement = () => {
       }
     }
   }, [userGroups, userRoles, storeState.user.isEdit, userTemplate]);
+
+  useEffect(() => {
+    setMenuTableData(prev =>
+      prev.map(row => ({
+        ...row,
+        menuKey: row.menuKey || row.menuItem,
+        menuItem: t(row.menuKey || row.menuItem)
+      }))
+    );
+    setTableDataState(prev =>
+      prev.map(row => ({
+        ...row,
+        stageKey: row.stageKey || row.stage,
+        stage: t(row.stageKey || row.stage)
+      }))
+    );
+  }, [i18n.language]);
   // Filter function to exclude patient roles
   const filterNonPatientRoles = (rolesList) => {
     return rolesList.filter(role => {
@@ -680,7 +704,7 @@ const RoleManagement = () => {
     setMenuTableData(prevMenuTableData => {
       return prevMenuTableData.map(row => ({
         ...row,
-        [roleName]: (row.menuItem === "Home" || row.menuItem === "Logout")
+        [roleName]: isFixedMenuRow(row)
           ? true  // Always true for Home and Logout rows
           : newValue
       }));
@@ -973,7 +997,7 @@ const RoleManagement = () => {
 
         setTableDataState(prevTableDataState => {
           return prevTableDataState.map(row => {
-            if (row.stage === stageKey) {
+            if (getStageKey(row) === stageKey) {
               return { ...row, [role]: newValue };
             }
             return row;
@@ -1071,7 +1095,7 @@ const RoleManagement = () => {
                 type="checkbox"
                 checked={row[roleName] || false}
                 disabled={!isAddNewClientEnabled}
-                onChange={isAddNewClientEnabled ? () => handleCheckboxChange(row.stage, roleName) : undefined}
+                onChange={isAddNewClientEnabled ? () => handleCheckboxChange(getStageKey(row), roleName) : undefined}
                 style={{
                   transform: 'scale(1.2)',
                   opacity: isAddNewClientEnabled ? 1 : 0.5,
@@ -1143,7 +1167,7 @@ const RoleManagement = () => {
 
       setMenuTableData(prevMenuTableData => {
         return prevMenuTableData.map(row => {
-          if (row.menuItem === menuKey) {
+          if (getMenuKey(row) === menuKey) {
             const currentValue = row[role];
             return { ...row, [role]: !currentValue };
           }
@@ -1186,8 +1210,8 @@ const RoleManagement = () => {
         //console.log("Rendering sortOrder for row:", row, "at index:", rowIndex),
         <input
           type="number"
-          defaultValue={row.menuItem == "Home" ? 1 : row.menuItem == "Logout" ? 999 : parseInt(row.sortOrder) ?? ''}
-          disabled={row.menuItem == "Home" || row.menuItem == "Logout" ? true : false}
+          defaultValue={getMenuKey(row) === "Home" ? 1 : getMenuKey(row) === "Logout" ? 999 : parseInt(row.sortOrder) ?? ''}
+          disabled={isFixedMenuRow(row)}
           onInput={e => {
             // Prevent typing more than 3 digits
             if (e.target.value.length > 3) {
@@ -1307,12 +1331,12 @@ const RoleManagement = () => {
             <input
               type="checkbox"
               checked={
-                row.menuItem === "Home" || row.menuItem === "Logout"
+                isFixedMenuRow(row)
                   ? true
                   : row[roleName] || false
               }
-              disabled={row.menuItem === "Home" || row.menuItem === "Logout"}
-              onChange={() => handleMenuCheckboxChange(row.menuItem, roleName)}
+              disabled={isFixedMenuRow(row)}
+              onChange={() => handleMenuCheckboxChange(getMenuKey(row), roleName)}
               style={{ transform: "scale(1.2)" }}
             />
 
@@ -1665,7 +1689,7 @@ const refreshDataAfterUpdate = async (orguid) => {
     if (invalidEntries.length > 0) {
       let message = `<div style="text-align: left;"><strong>${t("Invalid sort orders found")}:</strong><br><br>`;
       invalidEntries.forEach(entry => {
-        message += `• <strong>${entry.menuItem}</strong>: ${entry.issue}`;
+        message += `• <strong>${t(entry.menuItem)}</strong>: ${entry.issue}`;
         if (entry.currentValue !== 'empty') {
           message += ` (${t("Current value")}: ${entry.currentValue})`;
         }
@@ -1761,7 +1785,7 @@ const refreshDataAfterUpdate = async (orguid) => {
 
         // Update ALL menu items from menuTableData sortOrder values (including Home/Logout)
         roleBasedData[roleName].forEach(menuItem => {
-          const matchedItem = menuTableData.find(row => row.menuItem === menuItem.name);
+          const matchedItem = menuTableData.find(row => getMenuKey(row) === menuItem.name);
           if (matchedItem && matchedItem.sortOrder !== undefined && matchedItem.sortOrder !== '') {
             // Accept any positive number (1-100+), convert to number if valid
             const sortOrderNum = parseInt(matchedItem.sortOrder);
@@ -2103,7 +2127,6 @@ const refreshDataAfterUpdate = async (orguid) => {
                 if (match && match[1] == variable.displayName) {
                   hasValidRule = true;
                   temp["variableId"] = variable.id;
-                  temp["dataelementname"] = variable.displayName.split("_")[1];
                   temp["ruleId"] = rule.id;
                   temp["matchingvalue"] = rule.condition
                     .split("!= ")[1]
@@ -2114,6 +2137,16 @@ const refreshDataAfterUpdate = async (orguid) => {
                     userTemplate.trackedentityattributes,
                     { trackedEntityAttributeId: variable.trackedEntityAttribute.id }
                   );
+
+                  const parentAttr = parentIndex !== -1
+                    ? userTemplate.trackedentityattributes[parentIndex]
+                    : null;
+                  temp["dataelementname"] = parentAttr?.name || (
+                    variable.displayName?.includes("_")
+                      ? variable.displayName.split("_")[1]
+                      : variable.displayName
+                  );
+                  temp["trackedEntityAttributeId"] = variable.trackedEntityAttribute?.id;
 
                   rule.programRuleActions.forEach((action) => {
                     if (
@@ -2251,18 +2284,14 @@ const refreshDataAfterUpdate = async (orguid) => {
       const sortOrder = String(item.sortOrder || '').trim();
 
       // Check Home and Logout have correct fixed values
-      if (item.menuItem === "Home") {
-        return;
-      }
-
-      if (item.menuItem === "Logout") {
+      if (isFixedMenuRow(item)) {
         return;
       }
 
       // Check for empty sort order
       if (sortOrder === '') {
         invalidEntries.push({
-          menuItem: item.menuItem,
+          menuItem: getMenuKey(item),
           issue: t('Sort order cannot be empty'),
           currentValue: 'empty'
         });
@@ -2274,7 +2303,7 @@ const refreshDataAfterUpdate = async (orguid) => {
       // Check for invalid range (less than 2 or greater than 998)
       if (sortOrderNum < 2) {
         invalidEntries.push({
-          menuItem: item.menuItem,
+          menuItem: getMenuKey(item),
           issue: t('Sort order must be at least 2'),
           currentValue: sortOrder
         });
@@ -2283,7 +2312,7 @@ const refreshDataAfterUpdate = async (orguid) => {
 
       if (sortOrderNum > 998) {
         invalidEntries.push({
-          menuItem: item.menuItem,
+          menuItem: getMenuKey(item),
           issue: t('Sort order must not exceed 998'),
           currentValue: sortOrder
         });
@@ -2295,12 +2324,12 @@ const refreshDataAfterUpdate = async (orguid) => {
         const firstOccurrence = sortOrderMap.get(sortOrder);
         duplicates.push({
           sortOrder: sortOrder,
-          items: [firstOccurrence.menuItem, item.menuItem]
+          items: [t(firstOccurrence.menuItem), t(getMenuKey(item))]
         });
         duplicateIndices.add(firstOccurrence.index);
         duplicateIndices.add(index);
       } else {
-        sortOrderMap.set(sortOrder, { menuItem: item.menuItem, index: index });
+        sortOrderMap.set(sortOrder, { menuItem: getMenuKey(item), index: index });
       }
     });
 
@@ -2400,7 +2429,7 @@ const refreshDataAfterUpdate = async (orguid) => {
                   <div className="mt-3">
                     {tableDataState.length > 0 && (
                       <div className="table-scroll-container">
-                        <BootstrapTable key={tableKey} keyField="stage" data={tableDataState} columns={columns} />
+                        <BootstrapTable key={tableKey} keyField="stageKey" data={tableDataState} columns={columns} />
                       </div>
                     )}
                   </div>
@@ -2410,7 +2439,7 @@ const refreshDataAfterUpdate = async (orguid) => {
                   <div className="mt-3">
                     {menuTableData.length > 0 && (
                       <div className="table-scroll-container">
-                        <BootstrapTable keyField="menuItem" data={menuTableData} columns={menuColumns} />
+                        <BootstrapTable keyField="menuKey" data={menuTableData} columns={menuColumns} />
                       </div>
                     )}
                     {menuTableData.length === 0 && (

@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { Card, Nav, Navbar, Button, Form, Tooltip } from 'react-bootstrap';
+import { Card, Nav, Navbar, Button, Form, Tooltip, Dropdown } from 'react-bootstrap';
 import { useHistory } from "react-router-dom";
 //redux
 import { useSelector, useDispatch } from 'react-redux';
@@ -13,13 +13,26 @@ import swal from "sweetalert";
 import axios from "axios";
 
 import { setLoader, setUserTemplate } from '../redux/actions/userAction'
+import i18n from "../i18n";
+import useCaseInsensitiveTranslation from '../hooks/useCaseInsensitiveTranslation';
 
 const MyProfile = () => {
+    const { t } = useCaseInsensitiveTranslation();
     const history = useHistory();
     const storeState = useSelector((state) => state)
     const userTemplate = useSelector((state) => state.programDetails.userTemplate)
     const dispatch = useDispatch();
     const userStoreState = useSelector((state) => state.user)
+    const [selectedLanguage, setSelectedLanguage] = useState(
+        localStorage.getItem("locale") || "en"
+    );
+
+    const handleLanguageChange = (language) => {
+        setSelectedLanguage(language);
+        localStorage.setItem("locale", language);
+        i18n.changeLanguage(language);
+    };
+
     const logoutClickHandler = () => {
         sessionStorage.clear()
         history.push('/')
@@ -41,6 +54,60 @@ const MyProfile = () => {
                                 <span className="name">{userStoreState.userDetails.name}</span><br></br>
                                 <span>{userStoreState.userDetails.email}</span>
                             </div>
+                            <Dropdown className="language-dropdown">
+                                <Dropdown.Toggle
+                                    variant="link"
+                                    id="language-dropdown"
+                                    className="language-toggle btn-sign"
+                                >
+                                    <i className="fas fa-language fa-2x"></i>
+                                </Dropdown.Toggle>
+
+                                <Dropdown.Menu align="right">
+                                    <Dropdown.Item
+                                        active={selectedLanguage === "en"}
+                                        onClick={() => handleLanguageChange("en")}
+                                    >
+                                        {t("English")}
+                                    </Dropdown.Item>
+                                    <Dropdown.Item
+                                        active={selectedLanguage === "hi"}
+                                        onClick={() => handleLanguageChange("hi")}
+                                    >
+                                        {t("Hindi")}
+                                    </Dropdown.Item>
+                                    <Dropdown.Item
+                                        active={selectedLanguage === "ar"}
+                                        onClick={() => handleLanguageChange("ar")}
+                                    >
+                                        {t("Arabic")}
+                                    </Dropdown.Item>
+                                    <Dropdown.Item
+                                        active={selectedLanguage === "zh"}
+                                        onClick={() => handleLanguageChange("zh")}
+                                    >
+                                        {t("Chinese")}
+                                    </Dropdown.Item>
+                                    <Dropdown.Item
+                                        active={selectedLanguage === "es"}
+                                        onClick={() => handleLanguageChange("es")}
+                                    >
+                                        {t("Spanish")}
+                                    </Dropdown.Item>
+                                    <Dropdown.Item
+                                        active={selectedLanguage === "fr"}
+                                        onClick={() => handleLanguageChange("fr")}
+                                    >
+                                        {t("French")}
+                                    </Dropdown.Item>
+                                    <Dropdown.Item
+                                        active={selectedLanguage === "ru"}
+                                        onClick={() => handleLanguageChange("ru")}
+                                    >
+                                        {t("Russian")}
+                                    </Dropdown.Item>
+                                </Dropdown.Menu>
+                            </Dropdown>
                             <button className="btn btn-sign" onClick={logoutClickHandler}><i className="fas fa-sign-out-alt fa-2x pull-right"></i></button>
 
                         </Nav>
@@ -58,32 +125,32 @@ const MyProfile = () => {
 
                                             <div className="card-body">
 
-                                                <h4 className="text-center mb-2"> User Profile</h4>
+                                                <h4 className="text-center mb-2"> {t("User Profile")}</h4>
                                                 <div className="container">
                                                     <div className="row mt-5">
                                                         <div className="col">
                                                             <div className="card-content text-center">
                                                                 <i className="fas fa-user" style={{"font-size": "135px"}}></i>
-                                                                <h5 className="mt-2">Username: {userStoreState.userDetails.username}</h5>
+                                                                <h5 className="mt-2">{t("Username")}: {userStoreState.userDetails.username}</h5>
                                                             </div>
                                                         </div>
                                                         <div className="col">
                                                             <div className="card-content">
                                                                 <form className="">
                                                                     <div id="input-group-2" role="group" className="form-group">
-                                                                        <label id="input-group-2__BV_label_" for="input-2" className="d-flex">First Name</label>
+                                                                        <label id="input-group-2__BV_label_" for="input-2" className="d-flex">{t("First Name")}</label>
                                                                         <div className="bv-no-focus-ring">
                                                                             <input type="text" disabled="disabled" value={userStoreState.userDetails.firstName} className="form-control" id="__BVID__156"/>
                                                                         </div>
                                                                     </div>
                                                                     <div id="input-group-2" role="group" className="form-group">
-                                                                        <label id="input-group-2__BV_label_" for="input-2" className="d-flex">Last Name</label>
+                                                                        <label id="input-group-2__BV_label_" for="input-2" className="d-flex">{t("Last Name")}</label>
                                                                         <div className="bv-no-focus-ring">
                                                                             <input type="text" disabled="disabled" value={userStoreState.userDetails.surname} className="form-control" id="__BVID__158" />
                                                                         </div>
                                                                     </div>
                                                                     <div id="input-group-2" role="group" className="form-group">
-                                                                        <label id="input-group-2__BV_label_" for="input-2" className="d-flex">Email</label>
+                                                                        <label id="input-group-2__BV_label_" for="input-2" className="d-flex">{t("Email")}</label>
                                                                         <div className="bv-no-focus-ring">
                                                                         <input type="text" disabled="disabled" value={userStoreState.userDetails.email} className="form-control" id="__BVID__160" />
                                                                         </div>
@@ -106,10 +173,10 @@ const MyProfile = () => {
             <div className="footer">
                 <div className="row">
                     <div className="col-6">
-                        <p className="footext">Powered by  <img className="fooimg" src={imgurl.durelogo.default} /></p>  </div>
+                        <p className="footext">{t("Powered by")}  <img className="fooimg" src={imgurl.durelogo.default} /></p>  </div>
                     <div className="col-6">
                         <div className="widthMaxContent ml-auto pt-2">
-                            <p className="footextcopy">Copyright © 2020. All rights reserved</p></div>
+                            <p className="footextcopy">{t("Copyright")} © 2020. {t("All rights reserved")}</p></div>
                     </div>
                 </div>
             </div>

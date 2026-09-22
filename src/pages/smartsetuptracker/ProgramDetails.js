@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Button, Form, Modal, Container, Row, Image, Col } from 'react-bootstrap';
 import { ErrorMessage, Field, useField, Formik, Form as FForm } from 'formik';
 import * as Yup from 'yup';
-import Select from 'react-select';
+import Select, { components } from 'react-select';
 //redux
 import { useSelector, useDispatch } from 'react-redux';
 import { setActiveTab, setUserTemplate } from '../../redux/actions/userAction'
@@ -20,6 +20,7 @@ const ProgramDetails = () => {
     const store = useSelector((state) => state)
     const dispatch = useDispatch()
     const formRef = useRef(null);
+    const htmlFormRef = useRef(null);
     const userTemplate = useSelector((state) => state.programDetails.userTemplate)
     const [showModal, setShowModal] = useState(false);
     const [selectedLogo, setSelectedLogo] = useState(null);
@@ -104,6 +105,66 @@ const ProgramDetails = () => {
             formRef.current.setFieldValue('country', selectedOption?.value || '');
         }
     };
+
+    const translateOptions = (options) =>
+        (options || []).map((option) => ({
+            ...option,
+            label: t(option.label)
+        }));
+
+    const requiredFieldMessage = t("Please fill out this field");
+
+    const applyRequiredMessages = () => {
+        const formEl = htmlFormRef.current;
+        if (!formEl) return;
+        formEl.querySelectorAll("input[required]").forEach((input) => {
+            input.setCustomValidity(input.value ? "" : requiredFieldMessage);
+        });
+    };
+
+    useEffect(() => {
+        const formEl = htmlFormRef.current;
+        if (!formEl) return;
+
+        const onInvalid = (event) => {
+            if (!event.target || !event.target.setCustomValidity) return;
+            event.target.setCustomValidity("");
+            if (!event.target.validity.valid) {
+                event.target.setCustomValidity(requiredFieldMessage);
+            }
+        };
+        const clearValidity = (event) => {
+            if (event.target && event.target.setCustomValidity) {
+                event.target.setCustomValidity("");
+            }
+        };
+
+        formEl.addEventListener("invalid", onInvalid, true);
+        formEl.addEventListener("input", clearValidity, true);
+        formEl.addEventListener("change", clearValidity, true);
+
+        return () => {
+            formEl.removeEventListener("invalid", onInvalid, true);
+            formEl.removeEventListener("input", clearValidity, true);
+            formEl.removeEventListener("change", clearValidity, true);
+        };
+    }, [requiredFieldMessage]);
+
+    const TranslatedRequiredInput = (props) => (
+        <components.Input
+            {...props}
+            title={requiredFieldMessage}
+            onInvalid={(e) => {
+                e.target.setCustomValidity(requiredFieldMessage);
+            }}
+            onInput={(e) => {
+                e.target.setCustomValidity("");
+                if (props.onInput) {
+                    props.onInput(e);
+                }
+            }}
+        />
+    );
     return (
         <>
             <Toaster
@@ -141,10 +202,10 @@ const ProgramDetails = () => {
                 }}
             >
                 {({ errors, touched }) => (
-                    <FForm className="proform">
+                    <FForm className="proform" ref={htmlFormRef}>
                         <div className="textbtns mr-3">
                             {/* <span><Button className="testbtn" >Test TBI Generic</Button></span> */}
-                            <span><Button type="submit" className="nextbtn ml-2">{t("Next")}</Button></span>
+                            <span><Button type="submit" className="nextbtn ml-2" onClick={applyRequiredMessages}>{t("Next")}</Button></span>
                         </div>
                         <div className="programTitle mb-4"><h6>{t("Program Details")}</h6></div>
                         <div className="row">
@@ -158,7 +219,7 @@ const ProgramDetails = () => {
                                                     <input
                                                         type='text'
                                                         className='form-control'
-                                                        placeholder="Prevent TB"
+                                                        placeholder={t("Prevent TB")}
                                                         {...field}
                                                     />
                                                 </>
@@ -181,7 +242,7 @@ const ProgramDetails = () => {
                                                     <input
                                                         type='text'
                                                         className='form-control'
-                                                        placeholder="Prevent TB"
+                                                        placeholder={t("Prevent TB")}
                                                         {...field}
                                                     />
                                                 </>
@@ -252,8 +313,11 @@ const ProgramDetails = () => {
                                                         classNamePrefix="select"
                                                         isMulti
                                                         required={true}
-                                                        options={languagesOptions}
-                                                        defaultValue={store.user.isEdit ? userTemplate.selectedlanguage : selectedLanguages}
+                                                        placeholder={t("Select...")}
+                                                        title={t("Please fill out this field")}
+                                                        options={translateOptions(languagesOptions)}
+                                                        value={translateOptions(selectedLanguages)}
+                                                        components={{ Input: TranslatedRequiredInput }}
                                                         // {userTemplate.selectedlanguage}
                                                         //isClearable={true}
                                                         //isSearchable={true}
@@ -280,10 +344,13 @@ const ProgramDetails = () => {
                                                         menuPortalTarget={document.body}
                                                         menuPosition={'fixed'}
                                                         required={true}
-                                                        options={countryOptions} 
-                                                        value={countryOptions.find(option => option.value === formRef?.current?.values?.country)} 
-                                                        onChange={countryOptionHandleChange} 
-                                                        isDisabled={store.user.isEdit} 
+                                                        placeholder={t("Select...")}
+                                                        title={t("Please fill out this field")}
+                                                        options={translateOptions(countryOptions)}
+                                                        value={translateOptions(countryOptions).find(option => option.value === formRef?.current?.values?.country)}
+                                                        components={{ Input: TranslatedRequiredInput }}
+                                                        onChange={countryOptionHandleChange}
+                                                        isDisabled={store.user.isEdit}
                                                     />
                                                 </>
                                             )
@@ -310,9 +377,12 @@ const ProgramDetails = () => {
                                                         className="basic-multi-select"
                                                         classNamePrefix="select"
                                                         required={true}
+                                                        placeholder={t("Select...")}
+                                                        title={t("Please fill out this field")}
                                                         maxMenuHeight={110}
-                                                        options={selectedLanguages ? selectedLanguages : languagesOptions}
-                                                        value={selectedLanguages && defaultLocalValue ? selectedLanguages.find(option => option.value === defaultLocalValue) : ""}
+                                                        options={translateOptions(selectedLanguages ? selectedLanguages : languagesOptions)}
+                                                        value={selectedLanguages && defaultLocalValue ? translateOptions(selectedLanguages).find(option => option.value === defaultLocalValue) : ""}
+                                                        components={{ Input: TranslatedRequiredInput }}
                                                         // defaultValue={store.user.isEdit ? userTemplate.selectedlanguage : selectedLanguages}
                                                         // {userTemplate.selectedlanguage}
                                                         // isClearable={formRef.current.languages ? true : false}
@@ -373,7 +443,7 @@ const ProgramDetails = () => {
                         </div>
                         <div className="textbtns mr-3 mb-4">
                             {/* <span><Button className="testbtn" >Test TBI Generic</Button></span> */}
-                            <span><Button type="submit" className="nextbtn ml-2">{t("Next")}</Button></span>
+                            <span><Button type="submit" className="nextbtn ml-2" onClick={applyRequiredMessages}>{t("Next")}</Button></span>
                         </div>
                     </FForm>
                 )}
