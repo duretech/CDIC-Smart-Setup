@@ -49,7 +49,7 @@ const RegistrationStep = () => {
     name: Yup.string().required(t('Name is required')),
     mandatory: Yup.string(),
     attributeRefType: Yup.string().required(t('Attribute Type is required')),
-    parentQuestion: Yup.string(),
+    parentQuestion: Yup.mixed(),
     dependentValue: Yup.string(),
      lowRange: Yup.mixed().test(
         "range-validation",
@@ -187,6 +187,69 @@ const RegistrationStep = () => {
       return translation?.value || option;
   };
 
+  const getAttributeIndex = (list, identifier) => {
+    if (identifier === "" || identifier == null || !Array.isArray(list)) return -1;
+
+    if (typeof identifier === "number") {
+      return list[identifier] ? identifier : -1;
+    }
+
+    const byId = list.findIndex(
+      (el) => el.trackedEntityAttributeId && el.trackedEntityAttributeId === identifier
+    );
+    if (byId !== -1) return byId;
+
+    const byName = list.findIndex(
+      (el) => el.name === identifier || el.orignalname === identifier
+    );
+    if (byName !== -1) return byName;
+
+    if (typeof identifier === "string" && /^\d+$/.test(identifier.trim())) {
+      const idx = Number(identifier);
+      if (Number.isInteger(idx) && list[idx]) return idx;
+    }
+
+    return -1;
+  };
+
+  const findDependencyForChild = (childElement, deps = dependentArray) => {
+    if (!childElement || !Array.isArray(deps)) return null;
+    return deps.find((dep) =>
+      !dep.isDelete &&
+      dep.dependentdataelementnames?.some(
+        (child) =>
+          child.childdataelementname === childElement.name ||
+          child.childdataelementname === childElement.orignalname
+      )
+    ) || null;
+  };
+
+  const isSameParentRule = (dep, parentAttr) => {
+    if (!dep || !parentAttr) return false;
+    if (parentAttr.trackedEntityAttributeId && dep.trackedEntityAttributeId) {
+      return (
+        dep.trackedEntityAttributeId === parentAttr.trackedEntityAttributeId &&
+        dep.dataelementname === parentAttr.name
+      );
+    }
+    return dep.dataelementname === parentAttr.name;
+  };
+
+  const resolveParentIndex = (parentQuestion, dependencyEntry, attributes) => {
+    const list = attributes || [];
+    if (dependencyEntry?.trackedEntityAttributeId) {
+      const byId = list.findIndex(
+        (el) => el.trackedEntityAttributeId === dependencyEntry.trackedEntityAttributeId
+      );
+      if (byId !== -1) return byId;
+    }
+    if (dependencyEntry?.dataelementname) {
+      const byDepName = getAttributeIndex(list, dependencyEntry.dataelementname);
+      if (byDepName !== -1) return byDepName;
+    }
+    return getAttributeIndex(list, parentQuestion);
+  };
+
   const pushQuestionListToAttribute = () => {
     let arrayHolder = attribuetArray
     arrayHolder.push(...currentAttributeList)
@@ -215,7 +278,7 @@ const RegistrationStep = () => {
         el['sortOrder'] = id + 1
     })
     setAttribuetArray(tempHolder)
-    setDependentArray(userTemplate.attributedependentquestions)
+    setDependentArray(Array.isArray(userTemplate.attributedependentquestions) ? userTemplate.attributedependentquestions : [])
     let unMappedAttr = [];
     userTemplate?.trackedentityattributes.forEach(attribute => {
       if (attribute?.programSectionFlag == false) {
@@ -231,6 +294,28 @@ const RegistrationStep = () => {
     });
     setUnmappedAttributes(unMappedAttr)
   }, [userTemplate])
+
+  useEffect(() => {
+    if (!isEditQuestion || !questionObject?.name || !formRef.current) return;
+
+    const dependencyEntry = findDependencyForChild(questionObject);
+    const resolvedParentIndex = resolveParentIndex(
+      questionObject.parentQuestion,
+      dependencyEntry,
+      attribuetArray
+    );
+
+    if (resolvedParentIndex !== -1 && formRef.current.values?.parentQuestion !== resolvedParentIndex) {
+      formRef.current.setFieldValue("parentQuestion", resolvedParentIndex);
+    }
+
+    if (
+      dependencyEntry?.matchingvalue &&
+      (!formRef.current.values?.dependentValue || formRef.current.values.dependentValue === "")
+    ) {
+      formRef.current.setFieldValue("dependentValue", dependencyEntry.matchingvalue);
+    }
+  }, [attribuetArray, dependentArray, questionObject, isEditQuestion])
   // Sections Configuration Code
   const [selectedSection, setSelectedSection] = useState('');
   const [options, setOptions] = useState([]);
@@ -581,6 +666,25 @@ const RegistrationStep = () => {
     })
     setDataVariableToggle(false)
 
+    if (values.parentQuestion !== "" && values.parentQuestion !== undefined && values.parentQuestion !== null) {
+      const asNumber = Number(values.parentQuestion);
+      if (Number.isInteger(asNumber) && arrayHolder[asNumber]) {
+        values.parentQuestion = asNumber;
+      } else {
+        const parentIndex = getAttributeIndex(arrayHolder, values.parentQuestion);
+        values.parentQuestion = parentIndex !== -1 ? parentIndex : "";
+        if (parentIndex === -1) values.dependentValue = "";
+      }
+    } else {
+      values.parentQuestion = "";
+      values.dependentValue = "";
+    }
+
+    const existingQuestion = isEditQuestion
+      ? arrayHolder.find((el) => el.orignalname == values.orignalname)
+      : null;
+    const previousName = existingQuestion?.name;
+
     if (isEditQuestion) {
       arrayHolder.map((el, idx) => {
         if (el.orignalname == values.orignalname) {
@@ -591,7 +695,9 @@ const RegistrationStep = () => {
           el.name = values.name
           el.mandatory = values.mandatory
           el.languages = values.languages
-          el.parentQuestion = values.parentQuestion ? values.parentQuestion : ""
+          el.parentQuestion = (values.parentQuestion !== "" && values.parentQuestion != null)
+            ? values.parentQuestion
+            : ""
           el.dependentValue = values.dependentValue ? values.dependentValue : ""
           //custome attribute
           el.attributesArray = updatedAttributesArray
@@ -732,117 +838,176 @@ const RegistrationStep = () => {
       });
     }
 
-    // Code For Dependency Logic
+    // Code For Dependency Logic — match ServicesStep: index + trackedEntityAttributeId
+    const currentDeps = Array.isArray(dependentArray) ? dependentArray : [];
+    const isSameChild = (childName) =>
+      childName === values.orignalname ||
+      childName === values.name ||
+      (previousName && childName === previousName);
+
     const existingChildObject = (() => {
-      for (const element of dependentArray) {
+      for (const element of currentDeps) {
         const found = element.dependentdataelementnames?.find(
-          (c) => c.childdataelementname === values.orignalname
+          (c) => isSameChild(c.childdataelementname)
         );
         if (found) return { ...found };
       }
       return null;
     })();
 
-    // ✅ For new rule — never carry actionId (it belongs to old rule)
-    const buildChildEntry = () => ({
-      childdataelementname: values.orignalname,
-      ...(existingChildObject?.actionId && { actionId: existingChildObject.actionId }),
+    const buildChildEntry = (withActionId = false) => ({
+      childdataelementname: values.name || values.orignalname,
+      ...(withActionId && existingChildObject?.actionId && { actionId: existingChildObject.actionId }),
     });
 
-    let tempDepentHolder = [...dependentArray];
-    
-    const parentQuestionObj = values.parentQuestion
-      ? attribuetArray.find((el) => el.orignalname === values.parentQuestion)
-      : null;
-
-    if (parentQuestionObj) {
-      // ✅ STEP A: Find existing rule for THIS child specifically
-      const existingRuleForThisChild = dependentArray.find((dep) =>
-        dep.dependentdataelementnames?.some(
-          (c) => c.childdataelementname === values.orignalname
-        )
-      );
-      
-      // ✅ STEP B: Remove child from whatever rule it currently belongs to
-      tempDepentHolder = tempDepentHolder.map((element) => {
-        const hasThisChild = element.dependentdataelementnames.some(
-          (c) => c.childdataelementname === values.orignalname
-        );
-        
-        if (!hasThisChild) return element;
-
-        const filtered = element.dependentdataelementnames.filter(
-          (c) => c.childdataelementname !== values.orignalname
-        );
-        
-        return {
-          ...element,
-          dependentdataelementnames: filtered,
-          ...(filtered.length === 0 && { isDelete: true }),
-        };
+    const findGroupIndex = (holder, parentAttr, matchVal) =>
+      holder.findIndex((dep) => {
+        if (dep.isDelete) return false;
+        if (dep.matchingvalue !== matchVal) return false;
+        return isSameParentRule(dep, parentAttr);
       });
-      
-      // ✅ STEP C: Find rule with same parent + new matchingvalue to join
-      // Join if: same parent + same matchingvalue (regardless of sibling count)
-      // This handles "change back to original value" scenario correctly
-      const targetGroupIdx = tempDepentHolder.findIndex(
-        (el) =>
-          el.dataelementname === parentQuestionObj.orignalname &&
-          el.matchingvalue === values.dependentValue &&
-          !el.isDelete
-      );
 
-      if (targetGroupIdx !== -1) {
-        // ✅ Rule exists with same parent + value — add child to it (no actionId for re-join)
-        const alreadyExists = tempDepentHolder[targetGroupIdx].dependentdataelementnames.some(
-          (c) => c.childdataelementname === values.orignalname
-        );
-        
-        if (!alreadyExists) {
-          tempDepentHolder[targetGroupIdx] = {
-            ...tempDepentHolder[targetGroupIdx],
-            ...(tempDepentHolder[targetGroupIdx].isDelete && { isDelete: undefined }),
+    const isThisQuestionsParentRule = (dep) => {
+      if (dep.isDelete) return false;
+      if (values.trackedEntityAttributeId && dep.trackedEntityAttributeId) {
+        return dep.trackedEntityAttributeId === values.trackedEntityAttributeId;
+      }
+      return dep.dataelementname === previousName || dep.dataelementname === values.orignalname;
+    };
+
+    let existingRuleForChild = null;
+    if (isEditQuestion) {
+      const existingRule = currentDeps.find((dep) =>
+        !dep.isDelete &&
+        dep.dependentdataelementnames?.some((c) => isSameChild(c.childdataelementname))
+      );
+      if (existingRule) {
+        existingRuleForChild = JSON.parse(JSON.stringify(existingRule));
+      }
+    }
+
+    const detachChildFromRule = (element) => {
+      const children = element.dependentdataelementnames || [];
+      const hasThisChild = children.some((c) => isSameChild(c.childdataelementname));
+      if (!hasThisChild) return element;
+
+      // One child: keep it (with actionId) and mark the published rule deleted
+      if (children.length <= 1) {
+        return { ...element, isDelete: true };
+      }
+
+      // Several children: only remove this child/action
+      return {
+        ...element,
+        dependentdataelementnames: children.filter((c) => !isSameChild(c.childdataelementname)),
+      };
+    };
+
+    let tempDepentHolder = currentDeps.map(detachChildFromRule);
+
+    const isValidParent =
+      values.parentQuestion !== "" &&
+      values.parentQuestion !== undefined &&
+      values.parentQuestion !== null &&
+      Number.isInteger(Number(values.parentQuestion)) &&
+      arrayHolder[Number(values.parentQuestion)];
+
+    if (isValidParent) {
+      values.parentQuestion = Number(values.parentQuestion);
+      const parentElement = arrayHolder[values.parentQuestion];
+
+      if (parentElement) {
+        const addChildToGroup = (index, withActionId) => {
+          const exists = (tempDepentHolder[index].dependentdataelementnames || []).some((c) =>
+            isSameChild(c.childdataelementname)
+          );
+          if (exists) return;
+          const { isDelete, ...rest } = tempDepentHolder[index];
+          tempDepentHolder[index] = {
+            ...rest,
             dependentdataelementnames: [
-              ...tempDepentHolder[targetGroupIdx].dependentdataelementnames,
-              buildChildEntry(),
+              ...(tempDepentHolder[index].dependentdataelementnames || []),
+              buildChildEntry(withActionId),
             ],
           };
-        }
-      } else {
-        // ✅ No rule for this parent + value — create brand new one, no IDs
-        tempDepentHolder.push({
-          dataelementname: parentQuestionObj.orignalname,
-          matchingvalue: values.dependentValue,
-          dependentdataelementnames: [
-            buildChildEntry(),
-          ],
-        });
-      }
-    } else {
-      // ✅ Parent removed — strip child immutably, mark rule deleted if empty
-      tempDepentHolder = tempDepentHolder.map((element) => {
-        const hasThisChild = element.dependentdataelementnames.some(
-          (c) => c.childdataelementname === values.orignalname
-        );
-        if (!hasThisChild) return element;
-
-        const filtered = element.dependentdataelementnames.filter(
-          (c) => c.childdataelementname !== values.orignalname
-        );
-        return {
-          ...element,
-          dependentdataelementnames: filtered,
-          ...(filtered.length === 0 && { isDelete: true }),
         };
-      });
+
+        const newRule = () => ({
+          dataelementname: parentElement.name,
+          matchingvalue: values.dependentValue,
+          ...(parentElement.trackedEntityAttributeId && {
+            trackedEntityAttributeId: parentElement.trackedEntityAttributeId,
+          }),
+          dependentdataelementnames: [buildChildEntry(false)],
+        });
+
+        const sameParentSameValue =
+          existingRuleForChild &&
+          isSameParentRule(existingRuleForChild, parentElement) &&
+          existingRuleForChild.matchingvalue === values.dependentValue;
+
+        if (sameParentSameValue) {
+          // Re-save on the same published rule — put the child back, do not rename dataelementname
+          tempDepentHolder = currentDeps.map((element) => ({ ...element }));
+        } else {
+          const groupIdx = findGroupIndex(tempDepentHolder, parentElement, values.dependentValue);
+          if (groupIdx !== -1) {
+            addChildToGroup(groupIdx, false);
+          } else {
+            tempDepentHolder.push(newRule());
+          }
+        }
+      }
     }
+
+    if (previousName && previousName !== values.name) {
+      const replacementRules = [];
+      tempDepentHolder = tempDepentHolder.map((dep) => {
+        if (!isThisQuestionsParentRule(dep)) return dep;
+
+        replacementRules.push({
+          dataelementname: values.name,
+          matchingvalue: dep.matchingvalue,
+          ...(values.trackedEntityAttributeId
+            ? { trackedEntityAttributeId: values.trackedEntityAttributeId }
+            : dep.trackedEntityAttributeId
+              ? { trackedEntityAttributeId: dep.trackedEntityAttributeId }
+              : {}),
+          dependentdataelementnames: (dep.dependentdataelementnames || []).map((c) => ({
+            childdataelementname: c.childdataelementname,
+          })),
+        });
+
+        return { ...dep, isDelete: true };
+      });
+      tempDepentHolder = [...tempDepentHolder, ...replacementRules];
+    }
+
+    tempDepentHolder = tempDepentHolder.map((element) => {
+      if (element.isDelete === undefined) {
+        const { isDelete, ...rest } = element;
+        return rest;
+      }
+      return element;
+    });
+
     console.log("tempDepentHolder ", tempDepentHolder)
     setDependentArray(tempDepentHolder);
     setAttribuetArray(arrayHolder)
     setAttributeRenderKey(Math.random())
+    dispatch(setUserTemplate({
+      ...userTemplate,
+      trackedentityattributes: arrayHolder,
+      attributedependentquestions: tempDepentHolder,
+    }))
   }
 
-  const getNameByOriginalName = (originalName) => { const item = attribuetArray.find( (element) => element.orignalname === originalName ); return item?.name || originalName; };
+  const getNameByOriginalName = (originalName) => {
+    const item = attribuetArray.find(
+      (element) => element.orignalname === originalName || element.name === originalName
+    );
+    return item?.name || originalName;
+  };
 
   // Deleting a Question
   const handleDelete = (originalName) => {
@@ -884,13 +1049,21 @@ const RegistrationStep = () => {
     //   return;
     // }
     // Dependency check
+    const deletedQuestion = attribuetArray.find((attribute) => attribute.orignalname === originalName);
     const parentRule = dependentArray.find(
-      rule => rule.dataelementname === originalName && rule.dependentdataelementnames.length > 0
+      rule =>
+        !rule.isDelete &&
+        deletedQuestion &&
+        isSameParentRule(rule, deletedQuestion) &&
+        rule.dependentdataelementnames.length > 0
     );
 
     const childRule = dependentArray.find(rule =>
+      !rule.isDelete &&
       rule.dependentdataelementnames?.some(
-        child => child.childdataelementname === originalName
+        child =>
+          child.childdataelementname === originalName ||
+          child.childdataelementname === deletedQuestion?.name
       )
     );
 
@@ -1398,13 +1571,16 @@ const RegistrationStep = () => {
                         ? setOptionsArray(element.checkboxoption)
                         : setOptionsArray([]);
                     // **FIX: Enrich element with parent data from dependentArray BEFORE setting**
-                    const dependencyEntry = dependentArray.find(dep =>
-                      dep.dependentdataelementnames?.some(child => child.childdataelementname === element.name)
+                    const dependencyEntry = findDependencyForChild(element);
+                    console.log("dependentArray ",dependentArray,dependencyEntry,element.name,element)
+                    const parentIndex = resolveParentIndex(
+                      element.parentQuestion,
+                      dependencyEntry,
+                      attribuetArray
                     );
-
                     const enrichedElement = {
                       ...element,
-                      parentQuestion: dependencyEntry ? dependencyEntry.dataelementname : (element.parentQuestion || ''),
+                      parentQuestion: parentIndex !== -1 ? parentIndex : "",
                       dependentValue: dependencyEntry ? dependencyEntry.matchingvalue : (element.dependentValue || '')
                     };
 
@@ -2381,17 +2557,25 @@ const RegistrationStep = () => {
                         <Form.Group>
                           <Field name="parentQuestion">
                             {({ field, form }) => {
-                              const currentQuestionName = isEditQuestion ? questionObject.name : null;
+                              const currentQuestionIndex = isEditQuestion
+                                ? attribuetArray.findIndex(
+                                    (el) =>
+                                      el.orignalname === questionObject?.orignalname ||
+                                      el.name === questionObject?.name
+                                  )
+                                : -1;
 
                               const isProgramPublished = storeState.user.isEdit;
 
-                              const parentCandidates = attribuetArray.filter((el) => {
-                                const isValidType = el.attributeRefType === 'optionset' || el.attributeRefType === 'checkbox';
-                                const notCheckboxOption = !el.isCheckboxOption;
-                                const notSelf = el.name !== currentQuestionName;
-                                const hasValidId = isProgramPublished ? !!el.trackedEntityAttributeId : true;
-                                return isValidType && notCheckboxOption && notSelf && hasValidId;
-                              });
+                              const parentCandidates = attribuetArray
+                                .map((el, index) => ({ el, index }))
+                                .filter(({ el, index }) => {
+                                  const isValidType = el.attributeRefType === 'optionset' || el.attributeRefType === 'checkbox';
+                                  const notCheckboxOption = !el.isCheckboxOption;
+                                  const notSelf = index !== currentQuestionIndex;
+                                  const hasValidId = isProgramPublished ? !!el.trackedEntityAttributeId : true;
+                                  return isValidType && notCheckboxOption && notSelf && hasValidId;
+                                });
                               
                               return (
                                 <>
@@ -2399,16 +2583,18 @@ const RegistrationStep = () => {
                                   <Form.Control
                                     as="select"
                                     name="parentQuestion"
-                                    value={field.value || ''}
+                                    value={field.value ?? ""}
                                     onChange={(e) => {
-                                      const value = e.target.value;
-                                      form.setFieldValue('parentQuestion', value);
+                                      form.setFieldValue(
+                                        'parentQuestion',
+                                        e.target.value === "" ? "" : Number(e.target.value)
+                                      );
                                       form.setFieldValue('dependentValue', '');
                                     }}
                                   >
                                     <option value="">-</option>
-                                    {parentCandidates.map((el,index) => (
-                                      <option key={el?.trackedEntityAttributeId || index} value={el.orignalname}>
+                                    {parentCandidates.map(({ el, index }) => (
+                                      <option key={el?.trackedEntityAttributeId || index} value={index}>
                                         {getTranslatedLabels(el)}
                                       </option>
                                     ))}
@@ -2419,15 +2605,17 @@ const RegistrationStep = () => {
                           </Field>
                         </Form.Group>
 
-                        {formRef.current !== null && formRef.current.values.parentQuestion && formRef.current.values.parentQuestion !== "" ? (
+                        {formRef.current !== null && formRef.current.values.parentQuestion !== "" && formRef.current.values.parentQuestion != null ? (
                           <Form.Group>
                             <Field name="dependentValue">
                               {({ field, form }) => {
-                                const parentQuestionName = formRef.current?.values?.parentQuestion;
-
-                                if (!parentQuestionName) return null;
-
-                                const parentQuestion = attribuetArray.find(el => el.orignalname === parentQuestionName);
+                                const parentIdxRaw = formRef.current?.values?.parentQuestion;
+                                const parentIdx =
+                                  parentIdxRaw === "" || parentIdxRaw === null || parentIdxRaw === undefined
+                                    ? null
+                                    : Number(parentIdxRaw);
+                                const parentQuestion =
+                                  Number.isInteger(parentIdx) ? attribuetArray[parentIdx] : null;
 
                                 if (!parentQuestion) return null;
 
