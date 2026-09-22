@@ -2118,7 +2118,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
     // If section is empty, show confirmation dialog
     Swal.fire({
       title: t('Are you sure')+'?',
-      text: `${t("Do you want to delete the section")} "${sectionName}" ${t("from stage")} "${currentStage.name}"?`,
+      text: `${t("Do you want to delete the section")} "${sectionName}" ${t("from stage")} "${t(currentStage.name)}"?`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: t('Yes, delete it')+'!',
@@ -4807,7 +4807,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                   {({ errors, touched }) => (
                     <FForm className="">
                       <Card>
-                        <Card.Header className="regcardheader">{t("Add New Section")} ({t("Stage Name")}: {currentStage.name})
+                        <Card.Header className="regcardheader">{t("Add New Section")} ({t("Stage Name")}: {t(currentStage.name)})
                           <span className="closesign" onClick={() => setaddNewSectionToggle(false)}><i aria-hidden="true" className="fa fa-times"></i></span>
                         </Card.Header>
                         <Card.Body className="regtabbody">
