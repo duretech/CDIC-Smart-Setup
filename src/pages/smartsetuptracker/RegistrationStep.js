@@ -2790,8 +2790,13 @@ const RegistrationStep = () => {
                                       type='text'
                                       className='form-control'
                                       required={true}
+                                      title={t("Please select an item")}
                                       {...field}
-                                      onChange={handleSectionChange}
+                                      onInvalid={(e) => e.target.setCustomValidity(t("Please select an item"))}
+                                      onChange={(e) => {
+                                        e.target.setCustomValidity("");
+                                        handleSectionChange(e);
+                                      }}
                                     >
                                       <option value="">{t("Select Section")}</option>
                                       {programSections.filter(section => section.id).map(section => {
@@ -2819,6 +2824,7 @@ const RegistrationStep = () => {
                                       className="basic-multi-select"
                                       classNamePrefix="select"
                                       isMulti
+                                      placeholder={t("Select...")}
                                       // required={true}
                                       options={options}
                                       onChange={handleOptionsChange}
