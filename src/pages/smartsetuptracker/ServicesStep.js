@@ -22,6 +22,14 @@ import _ from "underscore";
 import { Tabs as Tabsnew, Tab as Tabnew } from 'react-tabs-scrollable'
 import 'react-tabs-scrollable/dist/rts.css'
 import useCaseInsensitiveTranslation from "../../hooks/useCaseInsensitiveTranslation";
+import {
+  mergeLanguageTranslations,
+  buildOptionLocaleArray,
+  getOptionLocaleValue,
+  upsertOptionLocaleValue,
+  renameOptionLocaleKey,
+  buildLanguageSlots,
+} from "../../util/optionLocaleUtils";
 const animatedComponents = makeAnimated();
 
 const disabledArray = [];
@@ -56,6 +64,30 @@ const ServicesStep = () => {
   const [lowAge, setLowAge] = useState(userTemplate.age ? userTemplate.age.split('-')[0] : 5)
   const [highAge, setHighAge] = useState(userTemplate.age ? userTemplate.age.split('-')[1] : 10)
   const [optionsError, setOptionsError] = useState('');
+
+  const hydrateQuestionLocales = (element) => {
+    setLanguagesArray(mergeLanguageTranslations(userInputs.languages, element.languages));
+    const isOptionSet = element.attributeRefType === "optionset" || element.type === "optionset";
+    const isCheckbox = element.attributeRefType === "checkbox" || element.type === "checkbox";
+    if (isOptionSet || isCheckbox) {
+      const rawOptions = isOptionSet ? (element.optionvalues || []) : (element.checkboxoption || []);
+      const names = rawOptions.map((opt) => (typeof opt === "string" ? opt : opt?.name || ""));
+      setOptionsArray(names);
+      setOptionValuesLocaleArray(
+        buildOptionLocaleArray(names, element.optionvaluesLocale, userInputs.languages)
+      );
+      if (isCheckbox && (!element.options || element.options.length === 0)) {
+        element.options = names.map((opt, idx) => ({
+          name: opt,
+          isCheckboxOption: true,
+          sortOrder: idx + 1,
+        }));
+      }
+    } else {
+      setOptionsArray([]);
+      setOptionValuesLocaleArray([]);
+    }
+  };
 
   //variable for Add New Section
   const addNewSectionFormRef = useRef(null);
@@ -1354,7 +1386,7 @@ const pushQuestionToStage = (values) => {
 
   if (isOptionType) {
     const hasInvalidOption = optionsArray.some(
-      (opt) => opt.trim() === "" || opt.trim().length < 2
+      (opt) => String(opt || "").trim() === "" || String(opt || "").trim().length < 2
     );
     if (hasInvalidOption) {
       setOptionsError(t("Please fill in all options. Each option must have at least 2 characters")+"!");
@@ -2577,102 +2609,13 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
 
                                                   dataElement.stagename = stage.name;
 
-                                                  // Languages
-                                                  let tempArr = userInputs.languages.map((el) => ({
-                                                    locale: el.value,
-                                                    property: "NAME",
-                                                    value: "",
-                                                  }));
+                                                  hydrateQuestionLocales(dataElement);
 
-                                                  if (!Array.isArray(dataElement.languages) && dataElement.languages) {
-                                                    if (dataElement.languages.length === 0) {
-                                                      setLanguagesArray(tempArr);
-                                                    } else {
-                                                      tempArr.forEach((el) => {
-                                                        dataElement.languages.forEach((lang) => {
-                                                          if (el.locale === lang.locale) {
-                                                            el.value = lang.value;
-                                                          }
-                                                        });
-                                                      });
-                                                      setLanguagesArray(tempArr);
-                                                    }
-                                                  } else {
-                                                    // ✅ FIX: Always set tempArr if languages is undefined/empty
-                                                    setLanguagesArray(tempArr);
-                                                  }
-                                                  // Options - checkbox options
-                                                  if (dataElement.attributeRefType === "optionset") {
-                                                    let temp = [];
-                                                    if (Array.isArray(dataElement.optionvaluesLocale)) {
-                                                      let localHolder = [];
-                                                      dataElement.optionvalues.forEach((option, idx) => {
-                                                        let tempObj = {};
-                                                        let temparr = [];
-                                                        userInputs.languages.forEach((el) => {
-                                                          const found = _.findWhere(
-                                                            dataElement.optionvaluesLocale[idx][option],
-                                                            { locale: el.value }
-                                                          );
-                                                          if (found) {
-                                                            temparr.push(found);
-                                                          } else {
-                                                            temparr.push({
-                                                              locale: el.value,
-                                                              property: "NAME",
-                                                              value: "",
-                                                            });
-                                                          }
-                                                        });
-                                                        tempObj[option] = temparr;
-                                                        localHolder.push(tempObj);
-                                                      });
-                                                      dataElement.optionvaluesLocale = localHolder;
-                                                      setOptionValuesLocaleArray(localHolder);
-                                                    } else {
-                                                      dataElement.optionvalues.forEach((option) => {
-                                                        let obj = {};
-                                                        let tempArr2 = userInputs.languages.map((lang) => ({
-                                                          locale: lang.value,
-                                                          property: "NAME",
-                                                          value: "",
-                                                        }));
-                                                        if (
-                                                          Object.keys(dataElement.optionvaluesLocale).length !== 0 &&
-                                                          dataElement.optionvaluesLocale[option].length !== 0
-                                                        ) {
-                                                          obj[option] = tempArr2;
-                                                        } else {
-                                                          tempArr2.forEach((elm) => {
-                                                            const matched = dataElement.optionvaluesLocale[
-                                                              option
-                                                            ].filter((el) => el.locale === elm.locale);
-                                                            if (matched.length !== 0) {
-                                                              elm.value = matched[0].value;
-                                                            }
-                                                          });
-                                                          obj[option] = tempArr2;
-                                                        }
-                                                        temp.push(obj);
-                                                      });
-                                                      setOptionValuesLocaleArray(temp);
-                                                    }
-                                                    setOptionsArray(dataElement.optionvalues);
-                                                  } else if (dataElement.attributeRefType === "checkbox") {
-                                                    setOptionsArray(dataElement.checkboxoption);
-                                                    // Initialize options structure if missing
-                                                    if (!dataElement.options || dataElement.options.length === 0) {
-                                                      dataElement.options = dataElement.checkboxoption.map((opt, idx) => ({
-                                                        name: opt,
-                                                        isCheckboxOption: true,
-                                                        sortOrder: idx + 1,
-                                                      }));
-                                                    }
-                                                  } else {
-                                                    setOptionsArray([]);
-                                                  }
-
-                                                  setQuestionObject(dataElement);
+                                                  setQuestionObject({
+                                                    ...dataElement,
+                                                    parentQuestion: parentQuestionValue,
+                                                    stagename: stage.name,
+                                                  });
                                                   setKey(
                                                     userInputs && userInputs.languages ? userInputs.languages[0].value : null
                                                   );
@@ -2895,100 +2838,13 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
 
                                               dataElement.stagename = stage.name;
 
-                                              let tempArr = userInputs.languages.map((el) => ({
-                                                locale: el.value,
-                                                property: "NAME",
-                                                value: "",
-                                              }));
+                                              hydrateQuestionLocales(dataElement);
 
-                                              if (!Array.isArray(dataElement.languages) && dataElement.languages) {
-                                                if (dataElement.languages.length === 0) {
-                                                  setLanguagesArray(tempArr);
-                                                } else {
-                                                  tempArr.forEach((el) => {
-                                                    dataElement.languages.forEach((lang) => {
-                                                      if (el.locale === lang.locale) {
-                                                        el.value = lang.value;
-                                                      }
-                                                    });
-                                                  });
-                                                  setLanguagesArray(tempArr);
-                                                }
-                                              } else {
-                                                // ✅ FIX: Always set tempArr if languages is undefined/empty
-                                                setLanguagesArray(tempArr);
-                                              }
-
-                                              if (dataElement.attributeRefType === "optionset") {
-                                                let temp = [];
-                                                if (Array.isArray(dataElement.optionvaluesLocale)) {
-                                                  let localHolder = [];
-                                                  dataElement.optionvalues.forEach((option, idx) => {
-                                                    let tempObj = {};
-                                                    let temparr = [];
-                                                    userInputs.languages.forEach((el) => {
-                                                      const found = _.findWhere(
-                                                        dataElement.optionvaluesLocale[idx][option],
-                                                        { locale: el.value }
-                                                      );
-                                                      if (found) {
-                                                        temparr.push(found);
-                                                      } else {
-                                                        temparr.push({
-                                                          locale: el.value,
-                                                          property: "NAME",
-                                                          value: "",
-                                                        });
-                                                      }
-                                                    });
-                                                    tempObj[option] = temparr;
-                                                    localHolder.push(tempObj);
-                                                  });
-                                                  dataElement.optionvaluesLocale = localHolder;
-                                                  setOptionValuesLocaleArray(localHolder);
-                                                } else {
-                                                  dataElement.optionvalues.forEach((option) => {
-                                                    let obj = {};
-                                                    let tempArr2 = userInputs.languages.map((lang) => ({
-                                                      locale: lang.value,
-                                                      property: "NAME",
-                                                      value: "",
-                                                    }));
-                                                    if (
-                                                      Object.keys(dataElement.optionvaluesLocale).length !== 0 &&
-                                                      dataElement.optionvaluesLocale[option].length !== 0
-                                                    ) {
-                                                      obj[option] = tempArr2;
-                                                    } else {
-                                                      tempArr2.forEach((elm) => {
-                                                        const matched = dataElement.optionvaluesLocale[option].filter(
-                                                          (el) => el.locale === elm.locale
-                                                        );
-                                                        if (matched.length !== 0) {
-                                                          elm.value = matched[0].value;
-                                                        }
-                                                      });
-                                                      obj[option] = tempArr2;
-                                                    }
-                                                    temp.push(obj);
-                                                  });
-                                                  setOptionValuesLocaleArray(temp);
-                                                }
-                                                setOptionsArray(dataElement.optionvalues);
-                                              } else if (dataElement.attributeRefType === "checkbox") {
-                                                setOptionsArray(dataElement.checkboxoption);
-                                                if (!dataElement.options || dataElement.options.length === 0) {
-                                                  dataElement.options = dataElement.checkboxoption.map((opt, idx) => ({
-                                                    name: opt,
-                                                    isCheckboxOption: true,
-                                                    sortOrder: idx + 1,
-                                                  }));
-                                                }
-                                              } else {
-                                                setOptionsArray([]);
-                                              }
-
-                                              setQuestionObject(dataElement);
+                                              setQuestionObject({
+                                                ...dataElement,
+                                                parentQuestion: parentQuestionValue,
+                                                stagename: stage.name,
+                                              });
                                               setKey(
                                                 userInputs && userInputs.languages ? userInputs.languages[0].value : null
                                               );
@@ -3119,85 +2975,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                     return;
                                   }
                                   dataElement.stagename = stage.name;
-                                  let tempArr = [];
-                                  userInputs.languages.map(el => {
-                                    tempArr.push({
-                                      locale: el.value,
-                                      property: "NAME",
-                                      value: ""
-                                    });
-                                  });
-                                  if (!Array.isArray(dataElement.languages)) {
-                                    dataElement.languages = [];
-                                  }
-                                  if (dataElement.languages.length === 0) {
-                                    setLanguagesArray(tempArr);
-                                  } else {
-                                    tempArr.map(el => {
-                                      dataElement.languages.map(lang => {
-                                        if (el.locale === lang.locale) {
-                                          el.value = lang.value;
-                                        }
-                                      });
-                                    });
-                                    setLanguagesArray(tempArr);
-                                  }
-                                  if (dataElement.attributeRefType === 'optionset') {
-                                    let temp = [];
-                                    if (Array.isArray(dataElement.optionvaluesLocale)) {
-                                      let localHolder = [];
-                                      dataElement.optionvalues.map((option, idx) => {
-                                        let tempObj = {};
-                                        let temparr = [];
-                                        userInputs.languages.map(el => {
-                                          if (_.findWhere(dataElement.optionvaluesLocale[idx][option], { 'locale': el.value })) {
-                                            temparr.push(_.findWhere(dataElement.optionvaluesLocale[idx][option], { 'locale': el.value }));
-                                          } else {
-                                            temparr.push({ "locale": el.value, "property": "NAME", "value": "" });
-                                          }
-                                        });
-                                        tempObj[option] = temparr;
-                                        localHolder.push(tempObj);
-                                      });
-                                      dataElement.optionvaluesLocale = localHolder;
-                                      setOptionValuesLocaleArray([]);
-                                      setOptionValuesLocaleArray(localHolder);
-                                    } else {
-                                      dataElement.optionvalues.map(option => {
-                                        if (Object.keys(dataElement.optionvaluesLocale).length === 0 || dataElement.optionvaluesLocale[option].length === 0) {
-                                          let obj = {};
-                                          obj[option] = userInputs.languages.map((lang) => {
-                                            return {
-                                              "locale": lang.value,
-                                              "property": "NAME",
-                                              "value": ""
-                                            };
-                                          });
-                                          temp.push(obj);
-                                        } else {
-                                          let obj = {};
-                                          let tempArr = userInputs.languages.map((lang) => {
-                                            return {
-                                              "locale": lang.value,
-                                              "property": "NAME",
-                                              "value": ""
-                                            };
-                                          });
-                                          tempArr.map(elm => {
-                                            var matched = dataElement.optionvaluesLocale[option].filter(el => el.locale === elm.locale);
-                                            if (matched.length > 0) {
-                                              elm.value = matched[0].value;
-                                            }
-                                          });
-                                          obj[option] = tempArr;
-                                          temp.push(obj);
-                                        }
-                                        setOptionValuesLocaleArray([]);
-                                        setOptionValuesLocaleArray(temp);
-                                      });
-                                    }
-                                  }
-                                  dataElement.attributeRefType === 'optionset' ? setOptionsArray(dataElement.optionvalues) : (dataElement.attributeRefType === 'checkbox' ? setOptionsArray(dataElement.checkboxoption) : setOptionsArray([]));
+                                  hydrateQuestionLocales(dataElement);
                                   setQuestionObject(dataElement);
                                   setKey(userInputs && userInputs.languages ? userInputs.languages[0].value : null);
                                   setformToggle(false);
@@ -4085,15 +3863,17 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                     <Form.Label className="label">* {t("Name")}</Form.Label>
                                     <input
                                       onChange={(e) => {
-                                        let langArr = languagesArray
-                                        langArr.map(lang => {
-                                          if (lang.locale == language.value) {
-                                            lang.value = e.target.value
-                                          }
-                                        })
-                                        setLanguagesArray([...languagesArray])
+                                        const nextLangs = (languagesArray.length
+                                          ? languagesArray
+                                          : buildLanguageSlots(userInputs.languages)
+                                        ).map((lang) =>
+                                          lang.locale == language.value
+                                            ? { ...lang, value: e.target.value }
+                                            : lang
+                                        );
+                                        setLanguagesArray(nextLangs);
                                       }}
-                                      value={languagesArray[idx].value}
+                                      value={languagesArray.find((lang) => lang.locale === language.value)?.value || ''}
                                       type='text'
                                       className='form-control'
                                       placeholder={t("Name")}
@@ -4184,15 +3964,14 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                                 let arryHolder = optionsArray
                                                 arryHolder[id] = e.target.value
                                                 setOptionsArray([...arryHolder])
-
-
-                                                // NEW logic
-                                                let aH = optionValuesLocaleArray
-                                                let temp = {}
-                                                temp[e.target.value] = []
-                                                temp[e.target.value] = Object.values(aH[id])[0]
-                                                aH[id] = temp
-                                                setOptionValuesLocaleArray([...aH])
+                                                setOptionValuesLocaleArray(
+                                                  renameOptionLocaleKey(
+                                                    optionValuesLocaleArray,
+                                                    id,
+                                                    e.target.value,
+                                                    userInputs.languages
+                                                  )
+                                                )
                                               }}
                                               value={el}
                                               type='text'
@@ -4242,23 +4021,28 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                         return (
                                           <>
                                             <InputGroup key={`elm_6` + id} className="mb-3">
-                                              {console.log(optionValuesLocaleArray, "optionValuesLocaleArray")}
                                               <FormControl
                                                 key={`elm6` + id}
                                                 onChange={(e) => {
                                                   if (isEditQuestion && questionObject.id) {
                                                     let tempObj = { ...questionObject }
-                                                    tempObj['options'][id]['isupdate'] = true
+                                                    if (tempObj.options && tempObj.options[id]) {
+                                                      tempObj.options[id] = { ...tempObj.options[id], isupdate: true }
+                                                    }
                                                     setQuestionObject(tempObj)
                                                   }
-                                                  // NEw logic
-                                                  let aH = optionValuesLocaleArray
-                                                  aH[id][optionsArray[id]][idx].value = e.target.value
-                                                  setOptionValuesLocaleArray([...aH])
+                                                  setOptionValuesLocaleArray(
+                                                    upsertOptionLocaleValue(
+                                                      optionValuesLocaleArray,
+                                                      id,
+                                                      optionsArray[id],
+                                                      language.value,
+                                                      e.target.value,
+                                                      userInputs.languages
+                                                    )
+                                                  )
                                                 }}
-                                                value={
-                                                  optionValuesLocaleArray?.[id]?.[optionsArray[id]]?.[idx]?.value || ''
-                                                }
+                                                value={getOptionLocaleValue(optionValuesLocaleArray, id, optionsArray[id], language.value)}
                                                 // value={optionValuesLocaleArray[id] ? (optionValuesLocaleArray[id][optionsArray[id]][idx] ? optionValuesLocaleArray[id][optionsArray[id]][idx].value : null) : null}
                                                 // value={optionValuesLocaleObject[language.value] ? (optionValuesLocaleObject[language.value][id] ? optionValuesLocaleObject[language.value][id].name : null) : null}
                                                 type='text'
@@ -4276,21 +4060,16 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                             setOptionsError("");  // Clear any previous error
 
                                             // Check if there's an empty option in optionsArray
-                                            const hasEmptyOption = optionsArray.some(option => option.trim() === "");
+                                            const hasEmptyOption = optionsArray.some(option => String(option || "").trim() === "");
                                             if (hasEmptyOption) {
                                               setOptionsError(t("Please fill in all options before adding a new one")+".");
                                               return;
                                             }
                                             setOptionsArray([...optionsArray, ''])
-                                            var temp = []
-                                            temp = userInputs.languages.map((lang) => {
-                                              return {
-                                                "locale": lang.value,
-                                                "property": "NAME",
-                                                "value": ""
-                                              }
-                                            })
-                                            setOptionValuesLocaleArray([...optionValuesLocaleArray, { '': temp }])
+                                            setOptionValuesLocaleArray([
+                                              ...optionValuesLocaleArray,
+                                              { '': buildLanguageSlots(userInputs.languages) }
+                                            ])
                                           }} className="addbtn btn-sm">{t("Add Options")}</Button>
                                           {optionsError && <div className="text-danger mt-2">{optionsError}</div>}
                                         </div>

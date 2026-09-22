@@ -13,6 +13,14 @@ import Swal from "sweetalert2";
 import toast, { Toaster } from 'react-hot-toast';
 import _ from "underscore";
 import useCaseInsensitiveTranslation from "../../hooks/useCaseInsensitiveTranslation";
+import {
+  mergeLanguageTranslations,
+  buildOptionLocaleArray,
+  getOptionLocaleValue,
+  upsertOptionLocaleValue,
+  renameOptionLocaleKey,
+  buildLanguageSlots,
+} from "../../util/optionLocaleUtils";
 
 const animatedComponents = makeAnimated();
 
@@ -38,6 +46,23 @@ const RegistrationStep = () => {
   const [defaultActiveKey, setDefaultActiveKey] = useState('0')
   const [optionsError, setOptionsError] = useState('');
   const [originalOptionsBeforeEdit, setOriginalOptionsBeforeEdit] = useState([]);
+
+  const hydrateQuestionLocales = (element) => {
+    setLanguagesArray(mergeLanguageTranslations(userInputs.languages, element.languages));
+    const isOptionSet = element.attributeRefType === "optionset" || element.type === "optionset";
+    const isCheckbox = element.attributeRefType === "checkbox" || element.type === "checkbox";
+    if (isOptionSet || isCheckbox) {
+      const rawOptions = isOptionSet ? (element.optionvalues || []) : (element.checkboxoption || []);
+      const names = rawOptions.map((opt) => (typeof opt === "string" ? opt : opt?.name || ""));
+      setOptionsArray(names);
+      setOptionValuesLocaleArray(
+        buildOptionLocaleArray(names, element.optionvaluesLocale, userInputs.languages)
+      );
+    } else {
+      setOptionsArray([]);
+      setOptionValuesLocaleArray([]);
+    }
+  };
 
   const [dependentArray, setDependentArray] = useState([])
 
@@ -613,7 +638,7 @@ const RegistrationStep = () => {
       // })
     })
 
-    const hasEmptyOption = optionsArray.some(option => option.trim() === "");
+    const hasEmptyOption = optionsArray.some(option => String(option || "").trim() === "");
     if (hasEmptyOption) {
       setOptionsError(t("Please fill in all options. No options should be empty")+"!");
       return;
@@ -683,13 +708,7 @@ const RegistrationStep = () => {
       values['checkboxoption'] = optionsArray
     }
 
-    values['languages'] = languagesArray
-    values.languages.map((lang, idx) => {
-      if (lang.locale == 'en' || lang.value == '')
-        values.languages.splice(idx, 1)
-      // if(lang.value == '')
-      //     values.languages.splice(idx, 1)
-    })
+    values['languages'] = languagesArray.filter((lang) => lang.locale !== 'en' && lang.value)
     setDataVariableToggle(false)
 
     if (values.parentQuestion !== "" && values.parentQuestion !== undefined && values.parentQuestion !== null) {
@@ -801,21 +820,16 @@ const RegistrationStep = () => {
                 }
               })
 
-              el['optionvaluesLocale'] = syncedLocale
+              el['optionvaluesLocale'] = syncedLocale.length ? syncedLocale : localeHolder
               el['options'] = newOptionsArray
             } else {
               // First time initialization
               el['options'] = optionsArray.map((optionValue, index) => ({
                 name: optionValue, code: optionValue, sortOrder: index + 1, isupdate: true
               }))
-              // ✅ Also build fresh locale for first-time init
-              el['optionvaluesLocale'] = optionsArray.map(optionValue => ({
-                [optionValue]: userInputs.languages.map(lang => ({
-                  locale: lang.value,
-                  property: 'NAME',
-                  value: ''
-                }))
-              }))
+              el['optionvaluesLocale'] = localeHolder.length
+                ? localeHolder
+                : buildOptionLocaleArray(optionsArray, null, userInputs.languages)
             }
           }
 
@@ -1508,79 +1522,8 @@ const RegistrationStep = () => {
                     setTempKey(Math.random())
                     setQuestionObject({})
                     setDataVariableToggle(false)
-                    let tempArr = [];
-                    let langList = [];
-                    userInputs.languages.map((el) => {
-                      tempArr.push({
-                        locale: el.value,
-                        property: 'NAME',
-                        value: '',
-                      });
-                    });
-                    if (!Array.isArray(element.languages)) element.languages = [];
-                    if (element.languages.length === 0) {
-                      setLanguagesArray(tempArr);
-                    } else {
-                      tempArr.map((el) => {
-                        element.languages.map((lang) => {
-                          if (el.locale === lang.locale) {
-                            el.value = lang.value;
-                          }
-                        });
-                      });
-                      setLanguagesArray(tempArr);
-                    }
+                    hydrateQuestionLocales(element);
                     if (element.type === 'optionset') {
-                      let temp = [];
-                      if (Array.isArray(element.optionvaluesLocale)) {
-                        let localHolder = [];
-                        element.optionvalues.map((option, idx) => {
-                          let tempObj = {};
-                          let temparr = [];
-                          userInputs.languages.map((el) => {
-                            if (_.findWhere(element.optionvaluesLocale[idx][option], { locale: el.value }))
-                              temparr.push(_.findWhere(element.optionvaluesLocale[idx][option], { locale: el.value }));
-                            else
-                              temparr.push({
-                                locale: el.value,
-                                property: 'NAME',
-                                value: '',
-                              });
-                          });
-                          tempObj[option] = temparr;
-                          localHolder.push(tempObj);
-                        });
-                        element.optionvaluesLocale = localHolder;
-                        setOptionValuesLocaleArray([]);
-                        setOptionValuesLocaleArray(localHolder);
-                      } else {
-                        element.optionvalues.map((option) => {
-                          if (Object.keys(element.optionvaluesLocale).length === 0 || element.optionvaluesLocale[option].length === 0) {
-                            let obj = {};
-                            obj[option] = userInputs.languages.map((lang) => ({
-                              locale: lang.value,
-                              property: 'NAME',
-                              value: '',
-                            }));
-                            temp.push(obj);
-                          } else {
-                            let obj = {};
-                            let tempArr = userInputs.languages.map((lang) => ({
-                              locale: lang.value,
-                              property: 'NAME',
-                              value: '',
-                            }));
-                            tempArr.map((elm) => {
-                              var matched = element.optionvaluesLocale[option].filter((el) => elm.locale === el.locale);
-                              if (matched.length > 0) elm.value = matched[0].value;
-                            });
-                            obj[option] = tempArr;
-                            temp.push(obj);
-                          }
-                          setOptionValuesLocaleArray([]);
-                          setOptionValuesLocaleArray(temp);
-                        });
-                      }
                       // FIX 3: Filter out deleted options from the options array before editing
 
                       if (element.options && Array.isArray(element.options)) {
@@ -1592,11 +1535,6 @@ const RegistrationStep = () => {
                       }
 
                     }
-                    element.type === 'optionset'
-                      ? setOptionsArray(element.optionvalues)
-                      : element.type === 'checkbox'
-                        ? setOptionsArray(element.checkboxoption)
-                        : setOptionsArray([]);
                     // **FIX: Enrich element with parent data from dependentArray BEFORE setting**
                     const dependencyEntry = findDependencyForChild(element);
                     console.log("dependentArray ",dependentArray,dependencyEntry,element.name,element)
@@ -2127,15 +2065,17 @@ const RegistrationStep = () => {
                                     <Form.Label className="label">* {t("Name")}</Form.Label>
                                     <input
                                       onChange={(e) => {
-                                        let langArr = languagesArray
-                                        langArr.map(lang => {
-                                          if (lang.locale == language.value) {
-                                            lang.value = e.target.value
-                                          }
-                                        })
-                                        setLanguagesArray([...languagesArray])
+                                        const nextLangs = (languagesArray.length
+                                          ? languagesArray
+                                          : buildLanguageSlots(userInputs.languages)
+                                        ).map((lang) =>
+                                          lang.locale == language.value
+                                            ? { ...lang, value: e.target.value }
+                                            : lang
+                                        );
+                                        setLanguagesArray(nextLangs);
                                       }}
-                                      value={languagesArray[idx].value}
+                                      value={languagesArray.find((lang) => lang.locale === language.value)?.value || ''}
                                       type='text'
                                       className='form-control'
                                       placeholder={t("Name")}
@@ -2198,32 +2138,19 @@ const RegistrationStep = () => {
                                               key={`elm5_${id}`}
                                               id={id}
                                               onChange={(e) => {
-                                                // ✅ Capture ORIGINAL name BEFORE overwriting
-                                                const originalOptionName = optionsArray[id]
-
-                                                // Update the optionsArray immutably
                                                 const updatedOptionsArray = [...optionsArray]
                                                 updatedOptionsArray[id] = e.target.value
                                                 setOptionsArray(updatedOptionsArray)
 
                                                 // ✅ Update optionValuesLocaleArray — rename the key from originalOptionName to new value
-                                                const updatedLocaleArray = optionValuesLocaleArray.map((localeObj, localeIdx) => {
-                                                  if (localeIdx !== id) return localeObj
-                                                  // Get the existing locale data under the original key (as an array)
-                                                  const existingData = localeObj[originalOptionName]
-                                                  const localeData = Array.isArray(existingData)
-                                                    ? existingData
-                                                    : Object.values(existingData || {}).filter(v => v && v.locale)
-                                                  // ✅ Remove old key, set new key (renamed option name)
-                                                  const { [originalOptionName]: _removed, ...rest } = localeObj
-                                                  return {
-                                                    ...rest,
-                                                    [e.target.value]: localeData.length > 0
-                                                      ? localeData
-                                                      : userInputs.languages.map(lang => ({ locale: lang.value, property: 'NAME', value: '' }))
-                                                  }
-                                                })
-                                                setOptionValuesLocaleArray(updatedLocaleArray)
+                                                setOptionValuesLocaleArray(
+                                                  renameOptionLocaleKey(
+                                                    optionValuesLocaleArray,
+                                                    id,
+                                                    e.target.value,
+                                                    userInputs.languages
+                                                  )
+                                                )
 
                                                 // Handle questionObject update
                                                 if (isEditQuestion && questionObject.id) {
@@ -2268,24 +2195,23 @@ const RegistrationStep = () => {
                                                 if (isEditQuestion && questionObject.id) {
                                                   let tempObj = { ...questionObject };
                                                   if (tempObj.options && tempObj.options[id]) {
-                                                    tempObj.options[id].isupdate = true;
+                                                    tempObj.options[id] = { ...tempObj.options[id], isupdate: true };
                                                   }
                                                   setQuestionObject(tempObj);
                                                 }
 
-                                                let aH = [...optionValuesLocaleArray];
-                                                aH[id][optionsArray[id]][idx].value = e.target.value;
-                                                setOptionValuesLocaleArray([...aH]);
+                                                setOptionValuesLocaleArray(
+                                                  upsertOptionLocaleValue(
+                                                    optionValuesLocaleArray,
+                                                    id,
+                                                    optionsArray[id],
+                                                    language.value,
+                                                    e.target.value,
+                                                    userInputs.languages
+                                                  )
+                                                );
                                               }}
-                                              value={
-                                                optionValuesLocaleArray[id]
-                                                  ? optionValuesLocaleArray[id][optionsArray[id]]
-                                                    ? optionValuesLocaleArray[id][optionsArray[id]][idx]
-                                                      ? optionValuesLocaleArray[id][optionsArray[id]][idx].value
-                                                      : null
-                                                    : null
-                                                  : null
-                                              }
+                                              value={getOptionLocaleValue(optionValuesLocaleArray, id, optionsArray[id], language.value)}
                                               type="text"
                                               className="form-control"
                                             />
@@ -2303,20 +2229,17 @@ const RegistrationStep = () => {
                                               setOptionsError("");  // Clear any previous error
 
                                               // Check if there's an empty option in optionsArray
-                                              const hasEmptyOption = optionsArray.some(option => option.trim() === "");
+                                              const hasEmptyOption = optionsArray.some(option => String(option || "").trim() === "");
                                               if (hasEmptyOption) {
                                                 setOptionsError(t("Please fill in all options before adding a new one")+".");
                                                 return;
                                               }
 
-                                              // Proceed with adding a new option if all options are filled
                                               setOptionsArray([...optionsArray, '']);
-                                              const temp = userInputs.languages.map((lang) => ({
-                                                locale: lang.value,
-                                                property: "NAME",
-                                                value: ""
-                                              }));
-                                              setOptionValuesLocaleArray([...optionValuesLocaleArray, { '': temp }]);
+                                              setOptionValuesLocaleArray([
+                                                ...optionValuesLocaleArray,
+                                                { '': buildLanguageSlots(userInputs.languages) }
+                                              ]);
                                             }}
                                             className="addbtn btn-sm"
                                           >
