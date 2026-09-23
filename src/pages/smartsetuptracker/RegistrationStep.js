@@ -640,7 +640,7 @@ const RegistrationStep = () => {
 
     const hasEmptyOption = optionsArray.some(option => String(option || "").trim() === "");
     if (hasEmptyOption) {
-      setOptionsError(t("Please fill in all options. No options should be empty")+"!");
+      setOptionsError("Please fill in all options. No options should be empty");
       return;
     }
 
@@ -688,7 +688,7 @@ const RegistrationStep = () => {
 
     if (values.type == 'optionset') {
       if (optionsArray.length == 0) {
-        setOptionsError(t("At least one option is required")+".");
+        setOptionsError("At least one option is required.");
         return
       }
       if (optionsArray.length !== 0) {
@@ -699,7 +699,7 @@ const RegistrationStep = () => {
     }
     else if (values.type == 'checkbox') {
       if (optionsArray.length == 0) {
-        setOptionsError(t("At least one option is required")+".");
+        setOptionsError("At least one option is required.");
         return
       }
       if (optionsArray.length !== 0) {
@@ -2231,7 +2231,7 @@ const RegistrationStep = () => {
                                               // Check if there's an empty option in optionsArray
                                               const hasEmptyOption = optionsArray.some(option => String(option || "").trim() === "");
                                               if (hasEmptyOption) {
-                                                setOptionsError(t("Please fill in all options before adding a new one")+".");
+                                                setOptionsError("Please fill in all options before adding a new one");
                                                 return;
                                               }
 
@@ -2247,7 +2247,7 @@ const RegistrationStep = () => {
                                           </Button>
 
                                           {/* Display error message if optionsError is set */}
-                                          {optionsError && <div className="text-danger mt-2">{optionsError}</div>}
+                                          {optionsError && <div className="text-danger mt-2">{t(optionsError)}</div>}
                                         </div>
                                       )
                                       : null

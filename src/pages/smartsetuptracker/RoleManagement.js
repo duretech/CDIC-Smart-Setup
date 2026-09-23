@@ -1859,10 +1859,10 @@ const refreshDataAfterUpdate = async (orguid) => {
 
         if (res.data.status == 'OK') {
           swal({
-            title: "Success",
-            text: "Program details updated sucessfully",
+            title: t("Success"),
+            text: t("Program details updated sucessfully"),
             icon: "success",
-            button: "Close",
+            button: t("Close"),
           }).then(function () {
             console.log("🔄 User acknowledged - refreshing data...");
             refreshDataAfterUpdate(null);
@@ -1902,10 +1902,10 @@ const refreshDataAfterUpdate = async (orguid) => {
         if (res.status == 200) {
           setUserArray(res.data.data);
           swal({
-            title: "Program details published sucessfully",
+            title: t("Program details published sucessfully"),
             content: "",
             icon: "success",
-            button: "Ok",
+            button: t("Ok"),
           }).then(function () {
             if (res.data.orguid)
               refreshDataAfterUpdate(res.data.orguid);

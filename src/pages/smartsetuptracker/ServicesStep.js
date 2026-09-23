@@ -817,14 +817,14 @@ let tempArr = userTemplate.programstages.map((set, id) => ({
           (option) => option.trim() === "" || option.trim().length < 2
         );
         if (hasInvalidOption) {
-          setOptionsError(t("Please fill in all options. Each option must have at least 2 characters")+".");
+          setOptionsError("Please fill in all options. Each option must have at least 2 characters");
           return;
         }
 
 
         if (values.attributeRefType == 'optionset') {
           if (optionsArray.length == 0) {
-            setOptionsError(t("At least one option is required")+".");
+            setOptionsError("At least one option is required.");
             return;
           }
           setOptionsError('');
@@ -856,7 +856,7 @@ let tempArr = userTemplate.programstages.map((set, id) => ({
           }
         } else if (values.attributeRefType == 'checkbox') {
           if (optionsArray.length == 0) {
-            setOptionsError("At least one option is required"+".");
+            setOptionsError("At least one option is required.");
             return;
           }
           setOptionsError('');
@@ -1389,11 +1389,11 @@ const pushQuestionToStage = (values) => {
       (opt) => String(opt || "").trim() === "" || String(opt || "").trim().length < 2
     );
     if (hasInvalidOption) {
-      setOptionsError(t("Please fill in all options. Each option must have at least 2 characters")+"!");
+      setOptionsError("Please fill in all options. Each option must have at least 2 characters");
       return;
     }
     if (optionsArray.length === 0) {
-      setOptionsError(t("At least one option is required")+".");
+      setOptionsError("At least one option is required.");
       return;
     }
     setOptionsError("");
@@ -3814,7 +3814,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                   {
                                     (stageArray.length > 0)
                                       ? stageArray.map((stage, idx) => {
-                                        return <option value={stage.name} key={`elm3` + idx}>{stage.name}</option>
+                                        return <option value={stage.name} key={`elm3` + idx}>{t(stage.name)}</option>
                                       })
                                       : ""
                                   }
@@ -4062,7 +4062,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                             // Check if there's an empty option in optionsArray
                                             const hasEmptyOption = optionsArray.some(option => String(option || "").trim() === "");
                                             if (hasEmptyOption) {
-                                              setOptionsError(t("Please fill in all options before adding a new one")+".");
+                                              setOptionsError("Please fill in all options before adding a new one");
                                               return;
                                             }
                                             setOptionsArray([...optionsArray, ''])
@@ -4071,7 +4071,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                               { '': buildLanguageSlots(userInputs.languages) }
                                             ])
                                           }} className="addbtn btn-sm">{t("Add Options")}</Button>
-                                          {optionsError && <div className="text-danger mt-2">{optionsError}</div>}
+                                          {optionsError && <div className="text-danger mt-2">{t(optionsError)}</div>}
                                         </div>
 
                                       ) : null
