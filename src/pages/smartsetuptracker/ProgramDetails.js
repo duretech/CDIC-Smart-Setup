@@ -16,7 +16,7 @@ import useCaseInsensitiveTranslation from "../../hooks/useCaseInsensitiveTransla
 import _ from "lodash";
 
 const ProgramDetails = () => {
-    const { t } = useCaseInsensitiveTranslation();
+    const { t, i18n } = useCaseInsensitiveTranslation();
     const store = useSelector((state) => state)
     const dispatch = useDispatch()
     const formRef = useRef(null);
@@ -48,13 +48,19 @@ const ProgramDetails = () => {
         // setCountyList(store.countries.countryList && store.countries.countryList.map(({ locale, name }) => ({ value: name, label: name })))
     }, [store])
     const ProgramDetailsSchema = Yup.object().shape({
-        programname: Yup.string().required(t('Program name is required')),
-        appname: Yup.string().required(t('App name is required')),
+        programname: Yup.string().required(() => t('Program name is required')),
+        appname: Yup.string().required(() => t('App name is required')),
         description: Yup.string(),
         disclaimer: Yup.string(),
         languages: Yup.array().nullable(),
-        country: Yup.string().required(t('Country is required')),
+        country: Yup.string().required(() => t('Country is required')),
     });
+
+    useEffect(() => {
+        if (formRef.current?.errors && Object.keys(formRef.current.errors).length) {
+            formRef.current.validateForm();
+        }
+    }, [i18n.language]);
     const handleClose = () => setShowModal(false);
     const handleImgeSelection = (imagename) => {
         setSelectedLogo(imagename)
