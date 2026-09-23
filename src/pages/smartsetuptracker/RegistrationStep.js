@@ -71,14 +71,14 @@ const RegistrationStep = () => {
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [unmappedCount, setUnmappedCount] = useState(0);
   const questionObjectSchema = Yup.object().shape({
-    name: Yup.string().required(t('Name is required')),
+    name: Yup.string().required(() => t('Name is required')),
     mandatory: Yup.string(),
-    attributeRefType: Yup.string().required(t('Attribute Type is required')),
+    attributeRefType: Yup.string().required(() => t('Attribute Type is required')),
     parentQuestion: Yup.mixed(),
     dependentValue: Yup.string(),
      lowRange: Yup.mixed().test(
         "range-validation",
-        t("Lower Limit is required when Upper Limit is entered."),
+        () => t("Lower Limit is required when Upper Limit is entered."),
         function (value) {
           const { highRange } = this.parent;
     
@@ -97,7 +97,7 @@ const RegistrationStep = () => {
       highRange: Yup.mixed()
         .test(
           "range-validation",
-          t("Upper Limit is required when Lower Limit is entered."),
+          () => t("Upper Limit is required when Lower Limit is entered."),
           function (value) {
             const { lowRange } = this.parent;
     
@@ -114,7 +114,7 @@ const RegistrationStep = () => {
         )
         .test(
           "greater-than-low",
-          t("Upper Limit must be greater than Lower Limit."),
+          () => t("Upper Limit must be greater than Lower Limit."),
           function (value) {
             const { lowRange } = this.parent;
     
@@ -137,8 +137,17 @@ const RegistrationStep = () => {
   const addNewSectionFormRef = useRef(null);
   const [addNewSectionToggle, setaddNewSectionToggle] = useState(false)
   const addNewSectionObjectSchema = Yup.object().shape({
-    name: Yup.string().required(t('Name is required')),
+    name: Yup.string().required(() => t('Name is required')),
   })
+
+  useEffect(() => {
+    const forms = [addNewSectionFormRef.current, formRef.current];
+    forms.forEach((form) => {
+      if (form?.errors && Object.keys(form.errors).length) {
+        form.validateForm();
+      }
+    });
+  }, [i18n.language])
   // Variable for Section render
   const sectionFormRef = useRef(null);
   const [programSections, setProgramSections] = useState(userTemplate.programSections)
@@ -1137,7 +1146,7 @@ const RegistrationStep = () => {
         title: t("Cannot Remove Question"),
         html: `
           ${message}
-          ${("Please unmap the dependency first")}.
+          ${t("Please unmap the dependency first")}.
         `,
         icon: "warning",
         confirmButtonText: t("OK"),
@@ -2694,7 +2703,20 @@ const RegistrationStep = () => {
                                 return (
                                   <>
                                     <Form.Label className="label">* {t("Enter Section Name")}</Form.Label>
-                                    <input type="text" className='form-control' required placeholder={t("Enter Section Name")} {...field} ></input>
+                                    <input
+                                      type="text"
+                                      className='form-control'
+                                      required
+                                      placeholder={t("Enter Section Name")}
+                                      title={t("Please fill out this field")}
+                                      {...field}
+                                      onInvalid={(e) => e.target.setCustomValidity(t("Please fill out this field"))}
+                                      onInput={(e) => e.target.setCustomValidity("")}
+                                      onChange={(e) => {
+                                        e.target.setCustomValidity("");
+                                        field.onChange(e);
+                                      }}
+                                    />
                                     {/* <select
                                       type='text'
                                       className='form-control'
