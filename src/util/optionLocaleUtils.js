@@ -48,6 +48,127 @@ export const buildOptionLocaleArray = (optionNames, existingLocale, languages) =
   });
 };
 
+const translationText = (item) => {
+  if (!item || typeof item !== "object") return "";
+  return item.value || item.name || "";
+};
+
+const fillBlankSlots = (primaryList, fallbackList) =>
+  (primaryList || []).map((slot) => {
+    if (slot?.value) return slot;
+    const found = (fallbackList || []).find((item) => item && item.locale === slot.locale);
+    return found?.value ? { ...slot, value: found.value } : slot;
+  });
+
+const rowsFromLocaleKeyed = (names, existingLocale, languages) => {
+  if (!existingLocale || Array.isArray(existingLocale) || typeof existingLocale !== "object") return null;
+  const keyed = Object.keys(existingLocale).some(
+    (key) =>
+      Array.isArray(existingLocale[key]) &&
+      existingLocale[key].some(
+        (item) => item && (item.code === key || item.locale === key) && translationText(item)
+      )
+  );
+  if (!keyed) return null;
+  return names.map((name, idx) => ({
+    [name]: buildLanguageSlots(languages).map((slot) => {
+      const bucket = existingLocale[slot.locale];
+      const item = Array.isArray(bucket) ? bucket[idx] : undefined;
+      return { ...slot, value: translationText(item) };
+    }),
+  }));
+};
+
+const optionTranslationSource = (opt) => {
+  if (!opt || typeof opt !== "object") return [];
+  const languages = Array.isArray(opt.languages) ? opt.languages : [];
+  const translations = Array.isArray(opt.translations) ? opt.translations : [];
+  return [...languages, ...translations];
+};
+
+export const localeRowsFromCheckboxChildren = (names, childOptions) => {
+  const children = Array.isArray(childOptions) ? childOptions : [];
+  return (names || []).map((name, idx) => {
+    const child =
+      children.find((opt) => opt && (opt.name === name || opt.code === name || opt.orignalname === name)) ||
+      children[idx];
+    return { [name]: optionTranslationSource(child) };
+  });
+};
+
+export const mergeCheckboxOptionLocales = (names, optionvaluesLocale, childOptions, languages) => {
+  const optionNames = (names || []).map(toOptionName);
+  const saved = buildOptionLocaleArray(optionNames, optionvaluesLocale, languages);
+  const legacy = rowsFromLocaleKeyed(optionNames, optionvaluesLocale, languages);
+  const fromChildren = buildOptionLocaleArray(
+    optionNames,
+    localeRowsFromCheckboxChildren(optionNames, childOptions),
+    languages
+  );
+  return saved.map((row, idx) => {
+    const name = optionNames[idx];
+    let list = row[name] || [];
+    if (legacy) list = fillBlankSlots(list, legacy[idx]?.[name]);
+    list = fillBlankSlots(list, fromChildren[idx]?.[name]);
+    return { [name]: list };
+  });
+};
+
+export const languagesFromOptionRow = (existingLanguages, localeRow, optionName) => {
+  const incoming = (getRowTranslations(localeRow, optionName) || []).filter(
+    (item) => item && item.locale && item.locale !== "en"
+  );
+  const base = Array.isArray(existingLanguages) ? existingLanguages.map((item) => ({ ...item })) : [];
+  incoming.forEach((item) => {
+    const matchIndex = base.findIndex(
+      (el) => el && el.locale === item.locale && (!el.property || el.property === "NAME")
+    );
+    if (!item.value) {
+      if (matchIndex !== -1) base.splice(matchIndex, 1);
+      return;
+    }
+    const next = { locale: item.locale, property: "NAME", value: item.value };
+    if (matchIndex === -1) base.push(next);
+    else base[matchIndex] = { ...base[matchIndex], ...next };
+  });
+  return base;
+};
+
+export const applyCheckboxOptionLanguages = (dataelements, parentIndex, optionNames, localeRows, parentOptions) => {
+  const names = optionNames || [];
+  const languageKey = (list) =>
+    (list || [])
+      .filter((item) => item && item.value)
+      .map((item) => `${item.locale}:${item.value}`)
+      .sort()
+      .join("|");
+  const options = (parentOptions || []).map((opt, idx) => {
+    const name = names[idx] || opt?.name || "";
+    const languages = languagesFromOptionRow(opt?.languages, localeRows?.[idx], name);
+    const changed = languageKey(languages) !== languageKey(opt?.languages);
+    return {
+      ...(opt || {}),
+      name,
+      languages,
+      ...(changed ? { isupdate: true } : {}),
+    };
+  });
+  const nextElements = (dataelements || []).map((el, index) => {
+    if (index === parentIndex) return el;
+    const match = options.find((opt) => {
+      if (!opt || !el) return false;
+      if (opt.dataElementId && el.dataElementId && opt.dataElementId === el.dataElementId) return true;
+      if (opt.id && el.id && opt.id === el.id) return true;
+      return false;
+    });
+    if (!match) return el;
+    const changed = languageKey(match.languages) !== languageKey(el.languages);
+    if (!changed) return el;
+    return { ...el, languages: match.languages, isupdate: true };
+  });
+  return { dataelements: nextElements, options };
+};
+
 export const getOptionLocaleValue = (localeArray, optionIndex, optionName, locale) => {
   const translations = getRowTranslations(localeArray?.[optionIndex], optionName);
   if (!Array.isArray(translations)) return "";

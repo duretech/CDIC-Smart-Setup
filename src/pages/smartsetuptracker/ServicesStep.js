@@ -25,6 +25,9 @@ import useCaseInsensitiveTranslation from "../../hooks/useCaseInsensitiveTransla
 import {
   mergeLanguageTranslations,
   buildOptionLocaleArray,
+  mergeCheckboxOptionLocales,
+  applyCheckboxOptionLanguages,
+  languagesFromOptionRow,
   getOptionLocaleValue,
   upsertOptionLocaleValue,
   renameOptionLocaleKey,
@@ -64,6 +67,14 @@ const ServicesStep = () => {
   const [lowAge, setLowAge] = useState(userTemplate.age ? userTemplate.age.split('-')[0] : 5)
   const [highAge, setHighAge] = useState(userTemplate.age ? userTemplate.age.split('-')[1] : 10)
   const [optionsError, setOptionsError] = useState('');
+  const optionsRef = useRef([]);
+  const optionLocaleRef = useRef([]);
+  const languagesRef = useRef([]);
+  const stageArrayRef = useRef(stageArray);
+  optionsRef.current = optionsArray;
+  optionLocaleRef.current = optionValuesLocaleArray;
+  languagesRef.current = languagesArray;
+  stageArrayRef.current = stageArray;
 
   const hydrateQuestionLocales = (element) => {
     setLanguagesArray(mergeLanguageTranslations(userInputs.languages, element.languages));
@@ -74,7 +85,12 @@ const ServicesStep = () => {
       const names = rawOptions.map((opt) => (typeof opt === "string" ? opt : opt?.name || ""));
       setOptionsArray(names);
       setOptionValuesLocaleArray(
-        buildOptionLocaleArray(names, element.optionvaluesLocale, userInputs.languages)
+        mergeCheckboxOptionLocales(
+          names,
+          element.optionvaluesLocale,
+          element.options,
+          userInputs.languages
+        )
       );
       if (isCheckbox && (!element.options || element.options.length === 0)) {
         element.options = names.map((opt, idx) => ({
@@ -1343,8 +1359,18 @@ const updateClinicalRangeAttributes = (existingAttributes = [], values) => {
 // ========= END CLINICAL RANGE ATTRIBUTES =========
 
 const pushQuestionToStage = (values) => {
-  const arrayHolder = [...stageArray]; // ✅ new reference
-  const localeHolder = [...optionValuesLocaleArray];
+  const optionsArray = optionsRef.current;
+  const languagesArray = languagesRef.current;
+  const optionValuesLocaleArray = optionLocaleRef.current;
+  const stageArray = stageArrayRef.current;
+  const arrayHolder = [...stageArray];
+  const localeHolder = (optionValuesLocaleArray || []).map((row) => {
+    const copy = {};
+    Object.keys(row || {}).forEach((key) => {
+      copy[key] = Array.isArray(row[key]) ? row[key].map((item) => ({ ...item })) : row[key];
+    });
+    return copy;
+  });
 
   // ========= DUPLICATE NAME VALIDATION =========
   const currentStage = arrayHolder.find(
@@ -1503,6 +1529,33 @@ const pushQuestionToStage = (values) => {
     return;
   }
   // ========= END VALIDATION =========
+
+  if (values.attributeRefType === "optionset" && Array.isArray(values.options)) {
+    values.options = values.options.map((opt, idx) => {
+      const name = optionsArray[idx] || opt?.name || opt?.code;
+      const translations = languagesFromOptionRow(opt?.translations, localeHolder[idx], name);
+      const list = localeHolder[idx]?.[name];
+      const hasValue = Array.isArray(list) && list.some((item) => item && item.value);
+      return { ...opt, translations, ...(hasValue ? { isupdate: true } : {}) };
+    });
+  }
+
+  if (values.attributeRefType === "checkbox") {
+    const parentOptions =
+      Array.isArray(values.options) && values.options.length
+        ? values.options
+        : (questionObject.options || []);
+    const synced = applyCheckboxOptionLanguages(
+      stageObj.dataelements,
+      -1,
+      optionsArray,
+      localeHolder,
+      parentOptions
+    );
+    stageObj.dataelements = synced.dataelements;
+    arrayHolder[stageIndex].dataelements = synced.dataelements;
+    values.options = synced.options;
+  }
 
   setDataVariableToggle(false);
 
