@@ -109,8 +109,17 @@ const ServicesStep = () => {
   const addNewSectionFormRef = useRef(null);
   const [addNewSectionToggle, setaddNewSectionToggle] = useState(false)
   const addNewSectionObjectSchema = Yup.object().shape({
-    name: Yup.string().required(t('Name is required')),
+    name: Yup.string().required(() => t('Name is required')),
   })
+
+  useEffect(() => {
+    const forms = [formRef.current, addNewSectionFormRef.current];
+    forms.forEach((form) => {
+      if (form?.errors && Object.keys(form.errors).length) {
+        form.validateForm();
+      }
+    });
+  }, [i18n.language])
   // Variable for Section render
   const stageSectionFormRef = useRef(null);
   const [renderSectionToggle, setRenderSectionToggle] = useState(false)
@@ -171,15 +180,15 @@ const ServicesStep = () => {
     setDeleteVariableToggle(false)
   }
   const questionObjectSchema = Yup.object().shape({
-    name: Yup.string().required(t('Name is required')),
+    name: Yup.string().required(() => t('Name is required')),
     mandatory: Yup.string(),
-    attributeRefType: Yup.string().required(t('Attribute Type is required')),
-    stagename: Yup.string().required(t('Stage Name is required')),
+    attributeRefType: Yup.string().required(() => t('Attribute Type is required')),
+    stagename: Yup.string().required(() => t('Stage Name is required')),
     parentQuestion: Yup.string(),
     dependentValue: Yup.string(),
     lowRange: Yup.mixed().test(
     "range-validation",
-    t("Lower Limit is required when Upper Limit is entered."),
+    () => t("Lower Limit is required when Upper Limit is entered."),
     function (value) {
       const { highRange } = this.parent;
 
@@ -198,7 +207,7 @@ const ServicesStep = () => {
   highRange: Yup.mixed()
     .test(
       "range-validation",
-      t("Upper Limit is required when Lower Limit is entered."),
+      () => t("Upper Limit is required when Lower Limit is entered."),
       function (value) {
         const { lowRange } = this.parent;
 
@@ -215,7 +224,7 @@ const ServicesStep = () => {
     )
     .test(
       "greater-than-low",
-      t("Upper Limit must be greater than Lower Limit."),
+      () => t("Upper Limit must be greater than Lower Limit."),
       function (value) {
         const { lowRange } = this.parent;
 
@@ -235,7 +244,7 @@ const ServicesStep = () => {
     ),
   });
   const stageObjectSchema = Yup.object().shape({
-    name: Yup.string().required(t('Stage name is required')),
+    name: Yup.string().required(() => t('Stage name is required')),
   });
   const [stageObject, setStageObject] = useState({})
   const [defaultActiveKey, setDefaultActiveKey] = useState('0')
@@ -2075,7 +2084,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
         title: t("Cannot Remove Question"),
         html: `
           ${message}
-          ${("Please unmap the dependency first")}.
+          ${t("Please unmap the dependency first")}.
         `,
         icon: "warning",
         confirmButtonText: t("OK"),
@@ -5058,7 +5067,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
 
       <div className="row pt-1 mb-4">
         <div className="col-12 bnBtn">
-          <button tabIndex="-1" type="button" className="btn wizard-btnb  ml-3" onClick={() => dispatch(setActiveTab('step2'))}>Back</button>
+          <button tabIndex="-1" type="button" className="btn wizard-btnb  ml-3" onClick={() => dispatch(setActiveTab('step2'))}>{t("Back")}</button>
           {/* <button onClick={() => { publishCall() }} tabIndex="-1" disabled={userDetails.username == "cdicadmin@imonitorplus.com" ? true : false} type="button" className="btn wizard-btnn  mr-4" > {storeState.user.isEdit ? "Update" : "Publish"}</button> */}
           <button onClick={() => dispatch(setActiveTab('step4'))} type="button" className="btn wizard-btnn  mr-4" > {t("Next")}</button>
         </div>
