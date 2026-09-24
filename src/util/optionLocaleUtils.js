@@ -169,6 +169,25 @@ export const applyCheckboxOptionLanguages = (dataelements, parentIndex, optionNa
   return { dataelements: nextElements, options };
 };
 
+export const compactOptionLocaleArray = (localeArray) =>
+  (localeArray || []).map((row) => {
+    const next = {};
+    Object.keys(row || {}).forEach((key) => {
+      if (!Array.isArray(row[key])) {
+        next[key] = row[key];
+        return;
+      }
+      next[key] = row[key].filter(
+        (item) =>
+          item &&
+          item.locale &&
+          item.locale !== "en" &&
+          String(item.value || "").trim() !== ""
+      );
+    });
+    return next;
+  });
+
 export const getOptionLocaleValue = (localeArray, optionIndex, optionName, locale) => {
   const translations = getRowTranslations(localeArray?.[optionIndex], optionName);
   if (!Array.isArray(translations)) return "";
