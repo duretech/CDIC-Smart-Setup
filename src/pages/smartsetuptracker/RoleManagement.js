@@ -599,7 +599,7 @@ const RoleManagement = () => {
     if (!isAddNewClientEnabled) {
       Swal.fire({
         title: t("Access Restricted"),
-        text: `${t('"Add New Patient" must be enabled for')} ${roleName} ${t("before selecting program stages")}.`,
+        text: `${t('"Add New Patient" must be enabled for')} ${t(roleName)} ${t("before selecting program stages")}.`,
         icon: "warning"
       });
       return;
