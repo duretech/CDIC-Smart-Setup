@@ -4200,7 +4200,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                         {formRef.current !== null &&
                           formRef.current.values.attributeRefType === "number" && (
                             <Form.Group>
-                              <Form.Label className="label">Set Lower/Upper Limit</Form.Label>
+                              <Form.Label className="label">{t("Set Lower/Upper Limit")}</Form.Label>
 
                               <div className="row">
 
@@ -4225,7 +4225,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                         highRange !== undefined &&
                                         highRange !== ""
                                       ) {
-                                        return "Lower Limit is required.";
+                                        return t("Lower Limit is required.");
                                       }
 
                                       // Lower Limit entered but Upper Limit empty
@@ -4234,12 +4234,12 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                         value !== "" &&
                                         (highRange === undefined || highRange === "")
                                       ) {
-                                        return "Upper Limit is required.";
+                                        return t("Upper Limit is required.");
                                       }
 
                                       // Both entered - High must be greater than Low
                                       if (Number(highRange) <= Number(value)) {
-                                        return "Lower Limit must be less than Upper Limit.";
+                                        return t("Lower Limit must be less than Upper Limit.");
                                       }
 
                                       return undefined;
@@ -4248,7 +4248,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                     {({ field, meta }) => (
                                       <>
                                       {console.log("field ",field,questionObject)}
-                                        <Form.Label className="label">Lower Limit</Form.Label>
+                                        <Form.Label className="label">{t("Lower Limit")}</Form.Label>
 
                                         <Form.Control
                                           {...field}
@@ -4311,7 +4311,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
 
                                       // Both entered - High must be greater than Low
                                       if (Number(value) <= Number(lowRange)) {
-                                        return "Upper Limit must be greater than Lower Limit.";
+                                        return t("Upper Limit must be greater than Lower Limit.");
                                       }
 
                                       return undefined;
@@ -4319,7 +4319,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                   >
                                     {({ field, meta }) => (
                                       <>
-                                        <Form.Label className="label">Upper Limit</Form.Label>
+                                        <Form.Label className="label">{t("Upper Limit")}</Form.Label>
 
                                         <Form.Control
                                           {...field}
@@ -4355,7 +4355,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                   <div className="row mt-3" style={{marginLeft: "0px"}}>
                                     <div className="col-md-12">
                                       <Form.Label className="label">
-                                        Validation Type
+                                        {t("Validation Type")}
                                       </Form.Label>
 
                                       <Field name="rangeValidation">
