@@ -246,7 +246,7 @@ const Dashboard2 = () => {
                                     active={selectedLanguage === "es"}
                                     onClick={() => handleLanguageChange("es")}
                                 >
-                                    {("Spanish")}
+                                    {t("Spanish")}
                                 </Dropdown.Item>
                                 <Dropdown.Item
                                     active={selectedLanguage === "fr"}
