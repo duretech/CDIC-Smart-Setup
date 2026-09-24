@@ -1711,7 +1711,7 @@ const RegistrationStep = () => {
                 eventKey={section.name.toString()}
               >
                 <i className={`fas mr-2 ${defaultActiveKey == section.name ? "fa-minus" : "fa-plus"}`}></i>
-                <span>{t(section.name)}</span>
+                <span>{t(section?.name.trim())}</span>
               </Accordion.Toggle>
 
               <div style={{ display: 'flex', gap: '5px', alignItems: 'center' }}>
@@ -2821,7 +2821,7 @@ const RegistrationStep = () => {
                                     >
                                       <option value="">{t("Select Section")}</option>
                                       {programSections.filter(section => section.id).map(section => {
-                                        return <option value={section.name}>{t(section.name)}</option>
+                                        return <option value={section.name}>{t(section?.name?.trim())}</option>
                                       })}
                                       {/* <option value="checkbox">Checkbox Options</option> */}
                                     </select>
