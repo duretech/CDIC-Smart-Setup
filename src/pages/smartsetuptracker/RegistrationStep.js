@@ -20,6 +20,7 @@ import {
   upsertOptionLocaleValue,
   renameOptionLocaleKey,
   buildLanguageSlots,
+  compactOptionLocaleArray,
 } from "../../util/optionLocaleUtils";
 
 const animatedComponents = makeAnimated();
@@ -638,7 +639,7 @@ const RegistrationStep = () => {
     let values = props;
     values.type = props.attributeRefType;
     let arrayHolder = attribuetArray
-    let localeHolder = [...optionValuesLocaleArray]
+    let localeHolder = compactOptionLocaleArray(optionValuesLocaleArray)
     
     Object.keys(localeHolder).map(lang => {
       // localeHolder[lang].map((local,idx) => {
@@ -813,33 +814,31 @@ const RegistrationStep = () => {
                 }
               })
 
-              // 3b. Add blank locale entries for brand new options (no id, not deleted)
               newOptionsArray.forEach(opt => {
                 if (!opt.id && !opt.isdelete) {
                   const alreadyHasLocale = syncedLocale.some(obj => obj[opt.name] !== undefined)
                   if (!alreadyHasLocale) {
-                    syncedLocale.push({
-                      [opt.name]: userInputs.languages.map(lang => ({
-                        locale: lang.value,
-                        property: 'NAME',
-                        value: ''
-                      }))
-                    })
+                    syncedLocale.push({ [opt.name]: [] })
                   }
                 }
               })
 
-              el['optionvaluesLocale'] = syncedLocale.length ? syncedLocale : localeHolder
+              el['optionvaluesLocale'] = compactOptionLocaleArray(
+                syncedLocale.length ? syncedLocale : localeHolder
+              )
               el['options'] = newOptionsArray
             } else {
               // First time initialization
               el['options'] = optionsArray.map((optionValue, index) => ({
                 name: optionValue, code: optionValue, sortOrder: index + 1, isupdate: true
               }))
-              el['optionvaluesLocale'] = localeHolder.length
-                ? localeHolder
-                : buildOptionLocaleArray(optionsArray, null, userInputs.languages)
+              el['optionvaluesLocale'] = compactOptionLocaleArray(
+                localeHolder.length ? localeHolder : []
+              )
             }
+          }
+          if (el.type === 'checkbox' || values.type === 'checkbox') {
+            el['optionvaluesLocale'] = compactOptionLocaleArray(localeHolder)
           }
 
         }
@@ -859,7 +858,7 @@ const RegistrationStep = () => {
     } else {
       values['programSectionFlag'] = false;
       values['orignalname'] = values.name;
-      values['optionvaluesLocale'] = localeHolder;
+      values['optionvaluesLocale'] = compactOptionLocaleArray(localeHolder);
       //custome attribute
       values['attributesArray'] = updateClinicalRangeAttributes(
           [],

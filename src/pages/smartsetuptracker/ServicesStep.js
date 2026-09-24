@@ -32,6 +32,7 @@ import {
   upsertOptionLocaleValue,
   renameOptionLocaleKey,
   buildLanguageSlots,
+  compactOptionLocaleArray,
 } from "../../util/optionLocaleUtils";
 const animatedComponents = makeAnimated();
 
@@ -392,7 +393,7 @@ let tempArr = userTemplate.programstages.map((set, id) => ({
       };
     }),
   }));
-
+  
   let labelArr = [];
   tempArr.forEach((set) => {
     if (set.name != 'Referral Services') {
@@ -1373,13 +1374,15 @@ const pushQuestionToStage = (values) => {
   const optionValuesLocaleArray = optionLocaleRef.current;
   const stageArray = stageArrayRef.current;
   const arrayHolder = [...stageArray];
-  const localeHolder = (optionValuesLocaleArray || []).map((row) => {
-    const copy = {};
-    Object.keys(row || {}).forEach((key) => {
-      copy[key] = Array.isArray(row[key]) ? row[key].map((item) => ({ ...item })) : row[key];
-    });
-    return copy;
-  });
+  const localeHolder = compactOptionLocaleArray(
+    (optionValuesLocaleArray || []).map((row) => {
+      const copy = {};
+      Object.keys(row || {}).forEach((key) => {
+        copy[key] = Array.isArray(row[key]) ? row[key].map((item) => ({ ...item })) : row[key];
+      });
+      return copy;
+    })
+  );
 
   // ========= DUPLICATE NAME VALIDATION =========
   const currentStage = arrayHolder.find(
@@ -1486,7 +1489,7 @@ const pushQuestionToStage = (values) => {
   // ========= END OPTIONS =========
 
   // ========= LANGUAGES CLEANUP =========
-  values.languages = languagesArray.filter((lang) => lang.locale !== "en");
+  values.languages = languagesArray.filter((lang) => lang.locale !== "en" && String(lang.value || "").trim());
   // ========= END LANGUAGES =========
 
   // ========= PARENT QUESTION — NAME → INDEX CONVERSION =========
