@@ -2215,7 +2215,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
     // If section is empty, show confirmation dialog
     Swal.fire({
       title: t('Are you sure')+'?',
-      text: `${t("Do you want to delete the section")} "${sectionName}" ${t("from stage")} "${t(currentStage.name)}"?`,
+      text: `${t("Do you want to delete the section")} "${sectionName}" ${t("from stage")} "${t(currentStage?.name?.trim())}"?`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: t('Yes, delete it')+'!',
@@ -2392,7 +2392,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                         className={`fas mr-2 ${defaultActiveKey === stageIndex.toString() ? "fa-minus" : "fa-plus"
                           }`}
                       ></i>
-                      {t(stage.name)}
+                      {t(stage?.name?.trim())}
                     </Accordion.Toggle>
                   </Col>
                   <Col lg={5}>
@@ -2548,7 +2548,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                     variant="link"
                                     eventKey={`${stageIndex}-${sectionIndex}`}
                                   >
-                                    <i className={`fas mr-2 ${defaultActiveKey == `${stageIndex}-${sectionIndex}` ? "fa-minus" : "fa-plus"}`}></i> {t(section.name)}
+                                    <i className={`fas mr-2 ${defaultActiveKey == `${stageIndex}-${sectionIndex}` ? "fa-minus" : "fa-plus"}`}></i> {t(section?.name?.trim())}
                                   </Accordion.Toggle>
                                 </Col>
                                 <Col lg={3}>
@@ -3879,7 +3879,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                   {
                                     (stageArray.length > 0)
                                       ? stageArray.map((stage, idx) => {
-                                        return <option value={stage.name} key={`elm3` + idx}>{t(stage.name)}</option>
+                                        return <option value={stage.name} key={`elm3` + idx}>{t(stage?.name?.trim())}</option>
                                       })
                                       : ""
                                   }
@@ -4651,7 +4651,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                   {({ errors, touched }) => (
                     <FForm className="">
                       <Card>
-                        <Card.Header className="regcardheader">{t("Add New Section")} ({t("Stage Name")}: {t(currentStage.name)})
+                        <Card.Header className="regcardheader">{t("Add New Section")} ({t("Stage Name")}: {t(currentStage?.name?.trim())})
                           <span className="closesign" onClick={() => setaddNewSectionToggle(false)}><i aria-hidden="true" className="fa fa-times"></i></span>
                         </Card.Header>
                         <Card.Body className="regtabbody">
@@ -4754,9 +4754,9 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                     type='text'
                                     className='form-control'
                                     required={true}
-                                    placeholder={t(currentStage.name) || t(currentStage.orignalname)}
+                                    placeholder={t(currentStage?.name?.trim()) || t(currentStage?.orignalname?.trim())}
                                     {...field}
-                                    value={t(field.value) || field.value}
+                                    value={t(field?.value?.trim()) || field?.value}
                                   />
                                 </>
                               );
@@ -4792,7 +4792,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                   >
                                     <option value="">{t("Select Section")}</option>
                                     {sections.map(section => (
-                                      section.name != "Medical Therapy" && <option key={section.name} value={section.name}>{t(section.displayName)}</option>
+                                      section.name != "Medical Therapy" && <option key={section.name} value={section.name}>{t(section?.displayName?.trim())}</option>
                                     ))}
                                   </select>
                                 </>
@@ -4862,7 +4862,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                   {stageArray.map((stage, idx) => {
                     return (
                       <Tabnew key={idx} >
-                        {stage.name}
+                        {t(stage?.name?.trim())}
                       </Tabnew>
                     )
                   })}
@@ -5018,7 +5018,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                     >
                                       <option value="">{t("Select Section")}</option>
                                       {sections.map(section => {
-                                        return <option value={section.name}>{section.displayName}</option>
+                                        return <option value={section.name}>{t(section?.displayName?.trim())}</option>
                                       })}
                                       {/* <option value="checkbox">Checkbox Options</option> */}
                                     </select>

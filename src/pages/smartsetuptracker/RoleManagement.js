@@ -1010,14 +1010,15 @@ const RoleManagement = () => {
 
   const truncateRoleName = (roleName, maxLength = 15) => {
     if (roleName.length <= maxLength) {
-      return roleName;
+      return t(roleName);
     }
-
-    const truncated = roleName.substring(0, maxLength) + '...';
+    
+    const truncated = t(roleName).substring(0, maxLength) + '...';
+    
     return (
       <OverlayTrigger
         placement="top"
-        overlay={<Tooltip id={`tooltip-${roleName}`}>{roleName}</Tooltip>}
+        overlay={<Tooltip id={`tooltip-${roleName}`}>{t(roleName)}</Tooltip>}
       >
         <span style={{ cursor: 'help' }}>{truncated}</span>
       </OverlayTrigger>
