@@ -256,6 +256,7 @@ const Home = () => {
                   const match = rule.condition.match(/\{(.*?)\}/);
                   if (match && match[1] == variable.displayName) {
                     hasValidRule = true;
+                    temp["variableName"] = variable.displayName;
                     temp["variableId"] = variable.id;
                     temp["dataelementname"] = variable?.displayName?.includes("_") ? variable?.displayName?.split("_")[1] : variable?.displayName;
                     temp["ruleId"] = rule.id;
@@ -368,7 +369,7 @@ const Home = () => {
             }
           });
         });
-
+        
         // STEP 3: Wait for all checkbox processing, then dispatch
         Promise.all(checkboxPromises).then(() => {
           userTemplate["attributedependentquestions"] = attributedependentquestions;
