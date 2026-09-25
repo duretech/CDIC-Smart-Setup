@@ -2118,15 +2118,18 @@ const refreshDataAfterUpdate = async (orguid) => {
           } else if (
             variable.programRuleVariableSourceType == "TEI_ATTRIBUTE"
           ) {
+            //console.log("variable ",variable,programuid)
             let temp = {};
             temp["dependentdataelementnames"] = [];
             let hasValidRule = false;
 
             programRules.forEach((rule) => {
+              //console.log("rule ",rule,variable)
               if (rule.condition && rule.condition.includes("!=")) {
                 const match = rule.condition.match(/\{(.*?)\}/);
                 if (match && match[1] == variable.displayName) {
                   hasValidRule = true;
+                  temp["variableName"] = variable.displayName;
                   temp["variableId"] = variable.id;
                   temp["ruleId"] = rule.id;
                   temp["matchingvalue"] = rule.condition
