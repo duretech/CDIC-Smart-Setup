@@ -4026,7 +4026,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                                   }
                                                   setQuestionObject(tempObj)
                                                 }
-                                                let arryHolder = optionsArray
+                                                let arryHolder = [...optionsArray]
                                                 arryHolder[id] = e.target.value
                                                 setOptionsArray([...arryHolder])
                                                 setOptionValuesLocaleArray(

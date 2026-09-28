@@ -1043,11 +1043,11 @@ const RegistrationStep = () => {
     setDependentArray(tempDepentHolder);
     setAttribuetArray(arrayHolder)
     setAttributeRenderKey(Math.random())
-    dispatch(setUserTemplate({
-      ...userTemplate,
-      trackedentityattributes: arrayHolder,
-      attributedependentquestions: tempDepentHolder,
-    }))
+    // dispatch(setUserTemplate({
+    //   ...userTemplate,
+    //   trackedentityattributes: arrayHolder,
+    //   attributedependentquestions: tempDepentHolder,
+    // }))
   }
 
   const getNameByOriginalName = (originalName) => {
