@@ -4068,7 +4068,15 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                                   }
                                                 }
 
-                                                setQuestionObject(tempObj);
+                                                // Only persist option metadata that already exists on the question.
+                                                // A new question keeps Name and Select Type in Formik. Writing an empty
+                                                // options array here changes initialValues and enableReinitialize clears them.
+                                                const shouldPersistQuestion =
+                                                  tempObj.attributeRefType === 'checkbox' ||
+                                                  (tempObj.attributeRefType === 'optionset' && !!tempObj.options?.[id]);
+                                                if (shouldPersistQuestion) {
+                                                  setQuestionObject(tempObj);
+                                                }
 
                                                 // Remove from UI display arrays
                                                 const updatedOptionsArray = optionsArray.filter((_, index) => index !== id);
