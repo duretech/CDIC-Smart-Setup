@@ -3900,7 +3900,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                           style={{ marginTop: '10px' }}
                         >
                           {userInputs.languages.map((language, idx) => {
-                            return <Tab key={`elm4` + idx} eventKey={language.value} title={language.label} style={{ marginTop: '15px', padding: '10px' }}>
+                            return <Tab key={`elm4` + idx} eventKey={language.value} title={t(language.label)} style={{ marginTop: '15px', padding: '10px' }}>
                               <Form.Group controlId="formBasicEmail">
                                 {idx == 0 ?
                                   <>
@@ -4580,7 +4580,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                 {({ errors, touched }) => (
                   <FForm className="">
                     <Card>
-                      <Card.Header className="regcardheader">{isEditStage ? t('Edit') : t('Add')} Stage
+                      <Card.Header className="regcardheader">{isEditStage ? t('Edit Stage') : t('Add Stage')}
                         <span className="closesign" onClick={() => setformToggle(false)}><i aria-hidden="true" className="fa fa-times"></i></span>
                       </Card.Header>
                       <Card.Body className="regtabbody">
