@@ -3666,6 +3666,42 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
 
 }, [stageArray, questionObject, isEditQuestion]);
 
+  const isNewlyAddedStage = (stage) => {
+    if (!stage || stage.id || stage.keyname) return false
+    return Array.isArray(stage.attributesArray) && stage.attributesArray.some(
+      (attr) => attr && attr.name === 'AddStageToTemplate' && String(attr.value) === 'true'
+    )
+  }
+
+  const stageHasQuestion = (stage) => {
+    if (Array.isArray(stage.dataelements) && stage.dataelements.length > 0) return true
+    return Array.isArray(stage.programStageSections) && stage.programStageSections.some(
+      (section) => Array.isArray(section.dataElements) && section.dataElements.length > 0
+    )
+  }
+
+  const continueToRoleManagement = () => {
+    const stagesMissingQuestion = (stageArrayRef.current || []).filter(
+      (stage) => isNewlyAddedStage(stage) && !stageHasQuestion(stage)
+    )
+    if (stagesMissingQuestion.length > 0) {
+      const names = stagesMissingQuestion.map((stage) => stage.name).filter(Boolean).join(', ')
+      const safeNames = names
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+      Swal.fire({
+        title: t('Question required'),
+        html: `${t('Please add at least one question to the')}${safeNames ? ` <strong>${safeNames}</strong> ` : ' '}${t('stage')}.`,
+        icon: 'warning',
+        confirmButtonText: t('OK'),
+        customClass: { confirmButton: 'swal2-ok-btn' },
+      })
+      return
+    }
+    dispatch(setActiveTab('step4'))
+  }
+
   return (
     <>
       <div className="row">
@@ -3716,7 +3752,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
             }} type="button" data-toggle="tooltip" title={t("Add Form")} className="btn wizard-btnb  mr-2"> {t("Add Stage")} </button>
             {/* </div>
       </div> */}
-            <button onClick={() => dispatch(setActiveTab('step4'))} tabIndex="-1" type="button" className="btn wizard-btnn  mr-4" > {t("Next")}</button>
+            <button onClick={continueToRoleManagement} tabIndex="-1" type="button" className="btn wizard-btnn  mr-4" > {t("Next")}</button>
           </div>
         </div>
       </div>
@@ -4562,6 +4598,14 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                   } else {
                     values['orignalname'] = values.name;
                     values.programStageSections = [];
+                    if (!Array.isArray(values.dataelements)) values.dataelements = []
+                    const stageAttributes = Array.isArray(values.attributesArray) ? values.attributesArray : []
+                    if (!stageAttributes.some((attr) => attr && attr.name === 'AddStageToTemplate')) {
+                      values.attributesArray = [
+                        ...stageAttributes,
+                        { name: 'AddStageToTemplate', value: 'true' }
+                      ]
+                    }
                     arrayHolder.push(values)
                     toast.success('New Stage Added Sucessfully',
                       {
@@ -5080,7 +5124,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
         <div className="col-12 bnBtn">
           <button tabIndex="-1" type="button" className="btn wizard-btnb  ml-3" onClick={() => dispatch(setActiveTab('step2'))}>{t("Back")}</button>
           {/* <button onClick={() => { publishCall() }} tabIndex="-1" disabled={userDetails.username == "cdicadmin@imonitorplus.com" ? true : false} type="button" className="btn wizard-btnn  mr-4" > {storeState.user.isEdit ? "Update" : "Publish"}</button> */}
-          <button onClick={() => dispatch(setActiveTab('step4'))} type="button" className="btn wizard-btnn  mr-4" > {t("Next")}</button>
+          <button onClick={continueToRoleManagement} type="button" className="btn wizard-btnn  mr-4" > {t("Next")}</button>
         </div>
       </div>
       <Modal data-backdrop="static" size="lg" data-keyboard="false" show={showModal} onHide={handleClose}>
