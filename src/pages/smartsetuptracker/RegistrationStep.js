@@ -1450,7 +1450,7 @@ const RegistrationStep = () => {
     };
 
     return attributes.map((element, idx) => {
-      if (element.name !== 'registered by' && element.name !== 'AddressLocation') {
+      if (element.name !== 'registered by' && element.name !== 'AddressLocation' && element.name !== 'Skip Core Variable Warning') {
         return (
           <>
             <Toaster
