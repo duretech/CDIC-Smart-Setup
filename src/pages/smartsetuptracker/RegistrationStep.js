@@ -2482,7 +2482,7 @@ const RegistrationStep = () => {
                                               inline
                                               type="radio"
                                               id="rangeValidationWarning"
-                                              label="Warning"
+                                              label={t("Warning")}
                                               name="rangeValidation"
                                               value="warning"
                                               checked={field.value === "warning"}
@@ -2495,7 +2495,7 @@ const RegistrationStep = () => {
                                               inline
                                               type="radio"
                                               id="rangeValidationPrevent"
-                                              label="Prevent Submission"
+                                              label={t("Prevent Submission")}
                                               name="rangeValidation"
                                               value="prevent"
                                               checked={field.value === "prevent"}
