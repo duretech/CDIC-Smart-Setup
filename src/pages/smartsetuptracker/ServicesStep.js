@@ -350,6 +350,11 @@ const ServicesStep = () => {
       )
   }
 
+  const isPatientDashboardStage = (stage) => {
+    const stageName = (stage?.name || stage?.orignalname || stage?.keyname || "").trim().toLowerCase();
+    return stageName === "patient dashboard";
+  };
+
   const getCoreTypeValue = (dataElement) => {
     if (Array.isArray(dataElement.attributesArray)) {
       const coreAttr = dataElement.attributesArray.find(
@@ -2612,7 +2617,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                     </tr>
                                   </thead>
                                   <tbody className="formsbody">
-                                    {section?.dataElements && section.dataElements.length > 0 ? section.dataElements.filter(ele => !ele?.description?.toLowerCase()?.includes("unique visit id")).map((element, elementIndex) => {
+                                    {isPatientDashboardStage(stage) ? null : section?.dataElements && section.dataElements.length > 0 ? section.dataElements.filter(ele => !ele?.description?.toLowerCase()?.includes("unique visit id")).map((element, elementIndex) => {
                                       const dataElement = stage.dataelements.find(de => de.orignalname == element.description);
                                       if (!dataElement || dataElement.isCheckboxOption) {
                                         return null;
@@ -2849,7 +2854,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                                 </thead>
                                 <tbody className="formsbody">
                                   {/* First filtering the elements on the basis of programStageSectionFlag and then mapping them to the table */}
-                                  {stage.dataelements.filter(de => de.programStageSectionFlag === false && !de.isCheckboxOption).map((dataElement, elementIndex) => {
+                                  {!isPatientDashboardStage(stage) && stage.dataelements.filter(de => de.programStageSectionFlag === false && !de.isCheckboxOption).map((dataElement, elementIndex) => {
                                     return <tr className={checkServiceQuestionForDisable(stage.name, dataElement.name)} key={`elm2_${elementIndex}`}>
                                       <td>{getTranslatedLabels(dataElement)}</td>
                                       <td className="texttablestyle">{t(dataElement.attributeRefType)}</td>
@@ -3025,7 +3030,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                         </tr>
                       </thead>
                       <tbody className="formsbody">
-                        {stage.dataelements.map((dataElement, elementIndex) => (
+                        {!isPatientDashboardStage(stage) && stage.dataelements.map((dataElement, elementIndex) => (
                           <tr className={checkServiceQuestionForDisable(stage.name, dataElement.name)} key={`elm2_${elementIndex}`}>
                             <td>{dataElement.name}</td>
                             <td className="texttablestyle">{dataElement.attributeRefType}</td>
