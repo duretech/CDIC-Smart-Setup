@@ -226,7 +226,7 @@ const LandingPage = () => {
     <div>
       <div>
         <Navbar className="navbg" expand="lg">
-          <Navbar.Brand href="#home">
+          <Navbar.Brand>
             {/* <img alt='logo' className="endLogo" src={imgurl.endlogo.default} /> */}
             <span className="ml-2">Smart-Setup</span>
           </Navbar.Brand>
