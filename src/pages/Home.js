@@ -163,7 +163,7 @@ const Home = () => {
 
         // STEP 1: Process dependencies FIRST
         programRuleVariables.map((variable) => {
-          if (variable.program.id == programuid) {
+          if (variable?.program?.id == programuid) {
             if (
               variable.programRuleVariableSourceType ==
               "DATAELEMENT_NEWEST_EVENT_PROGRAM_STAGE"
@@ -179,7 +179,7 @@ const Home = () => {
                     hasValidRule = true;
                     temp["variableName"] = variable.displayName;
                     temp["dataElementId"] = variable?.dataElement?.id;
-                    temp["variableId"] = variable.id;
+                    temp["variableId"] = variable?.id;
                     temp["dataelementname"] = variable?.dataElement?.name.includes("_") ? variable?.dataElement?.name.split("_")[1] : variable?.dataElement?.name; //variable.displayName.split("_")[1] //
                     temp["ruleId"] = rule.id;
                     console.log(rule.condition.split("!= ")[1]);
@@ -195,7 +195,7 @@ const Home = () => {
 
                     let parentIndex = _.findIndex(
                       userTemplate.programstages[stageIndex]?.dataelements,
-                      { dataElementId: variable.dataElement.id }
+                      { dataElementId: variable?.dataElement?.id }
                     );
 
                     rule.programRuleActions.map((action) => {

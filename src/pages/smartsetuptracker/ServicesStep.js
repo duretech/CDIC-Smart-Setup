@@ -3107,7 +3107,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
 
       // STEP 1: Process dependencies for STAGES
       programRuleVariables.forEach((variable) => {
-        if (variable.program.id == programuid) {
+        if (variable?.program?.id == programuid) {
           if (
             variable.programRuleVariableSourceType ==
             "DATAELEMENT_NEWEST_EVENT_PROGRAM_STAGE"
@@ -3122,9 +3122,9 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                 if (match && match[1] == variable.displayName) {
                   hasValidRule = true;
                   temp["variableName"] = variable.displayName;
-                  temp["dataElementId"] = variable.dataElement.id;
-                  temp["variableId"] = variable.id;
-                  temp["dataelementname"] = variable.displayName.split("_")[1];
+                  temp["dataElementId"] = variable?.dataElement?.id;
+                  temp["variableId"] = variable?.id;
+                  temp["dataelementname"] = variable?.displayName?.split("_")[1];
                   temp["ruleId"] = rule.id;
                   temp["matchingvalue"] = rule.condition
                     .split("!= ")[1]
@@ -3143,12 +3143,12 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                   // ✅ FIX: Match by dataElementId, NOT name
                   let parentIndex = _.findIndex(
                     userTemplate.programstages[stageIndex]?.dataelements,
-                    { dataElementId: variable.dataElement.id }
+                    { dataElementId: variable?.dataElement?.id }
                   );
 
                   console.log(`🔍 Parent lookup:`, {
                     variableName: variable.displayName,
-                    dataElementId: variable.dataElement.id,
+                    dataElementId: variable?.dataElement?.id,
                     stageIndex,
                     parentIndex,
                     stageName: temp.stagename
