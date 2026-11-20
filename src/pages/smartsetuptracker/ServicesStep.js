@@ -3116,6 +3116,7 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
           res.data.description = data.programdetails.description
           res.data.disclaimer = data.programdetails.disclaimer
           res.data.logo = data.programdetails.logo
+          res.data.mfaFlag = data.programdetails.mfaFlag === true;
           res.data.name = data.programdetails.name
           res.data.programuid = data.programdetails.programuid
           res.data.selectedlanguage = data.programdetails.selectedlanguage
