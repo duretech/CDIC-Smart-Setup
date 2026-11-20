@@ -31,8 +31,13 @@ const ProgramDetails = () => {
     const [defaultLanguage, setDefaultLanguage] = useState({});
     const [attributesArray, setAttributesArray] = useState(userTemplate.attributesArray);
     const [flagEnabledValue, setFlagEnabledValue] = useState(attributesArray?.find(attr => attr.name === 'flagEnabled')?.value == "true");
+    const [mfaEnabled, setMfaEnabled] = useState(userTemplate?.mfaFlag === true);
     const [initialFormData, setInitialFormData] = useState({})
     const [defaultLocalValue, setDefaultLocalValue] = useState(attributesArray?.find(attr => attr.name === 'defaultLocal')?.value || '')
+    useEffect(() => {
+        setMfaEnabled(userTemplate?.mfaFlag === true);
+    }, [userTemplate?.mfaFlag]);
+
     useEffect(() => {
         console.log(store,"check store")
         if (store.user.isEdit) {
@@ -201,6 +206,7 @@ const ProgramDetails = () => {
                     userTemplate.countrycode = selectedCountry[0].code
                     // selectedCountyList.map((country,idx) => { return country.value})
                     userTemplate.logo = selectedLogo ? ('assets/img/appIcon/' + selectedLogo) : userTemplate.logo
+                    userTemplate.mfaFlag = mfaEnabled === true
                     dispatch(setUserTemplate(userTemplate))
                     dispatch(setActiveTab('step2'))
                     values['languages'] = selectedLanguages;
@@ -406,34 +412,42 @@ const ProgramDetails = () => {
                                 </Form.Group>
                             </div>
 
-                            <div className="col-6">
-                                <div className="form-group">
-                                    <div className="label form-label margin-bottom-5">{t("Display Flag on Navbar")}</div>
-                                    <label class="basic-multi-select css-b62m3t-container switch">
-
-                                        <input
-                                            value={flagEnabledValue}
-                                            checked={flagEnabledValue}
-                                            onClick={(e) => {
-                                                setFlagEnabledValue((prev) => !prev)
-                                                const index = attributesArray.findIndex(item => item.name === 'flagEnabled');
-                                                if (index !== -1) {
-                                                    const updatedArray = [...attributesArray];
-                                                    updatedArray[index] = { ...updatedArray[index], value: flagEnabledValue ? "false" : "true" };
-                                                    setAttributesArray(updatedArray)
-                                                }
-                                            }}
-                                            className="big-checkbox"
-                                            type="radio"
-                                        />
-                                        <span class="slider round"></span>
-                                    </label>
-
-                                    {/* <div className="col-5">
-                                        <img className="pgmico mr-2" src={selectedLogo == null ? imgurl.pgmico.default : images[selectedLogo].default} />
-                                        <i className="far fa-images"></i>
-                                        <span onClick={() => setShowModal(true)}>Upload Flag Image</span>
-                                    </div> */}
+                            <div className="col-12 col-md-6">
+                                <div className="program-switch-pair">
+                                    <div className="form-group program-switch-item">
+                                        <div className="label form-label margin-bottom-5">{t("Display Flag on Navbar")}</div>
+                                        <label className="basic-multi-select css-b62m3t-container switch">
+                                            <input
+                                                value={flagEnabledValue}
+                                                checked={flagEnabledValue}
+                                                onClick={() => {
+                                                    setFlagEnabledValue((prev) => !prev)
+                                                    const index = attributesArray.findIndex(item => item.name === 'flagEnabled');
+                                                    if (index !== -1) {
+                                                        const updatedArray = [...attributesArray];
+                                                        updatedArray[index] = { ...updatedArray[index], value: flagEnabledValue ? "false" : "true" };
+                                                        setAttributesArray(updatedArray)
+                                                    }
+                                                }}
+                                                className="big-checkbox"
+                                                type="radio"
+                                            />
+                                            <span className="slider round"></span>
+                                        </label>
+                                    </div>
+                                    <div className="form-group program-switch-item">
+                                        <div className="label form-label margin-bottom-5">{t("Enabled MFA")}</div>
+                                        <label className="basic-multi-select css-b62m3t-container switch">
+                                            <input
+                                                value={mfaEnabled}
+                                                checked={mfaEnabled}
+                                                onClick={() => setMfaEnabled((prev) => !prev)}
+                                                className="big-checkbox"
+                                                type="radio"
+                                            />
+                                            <span className="slider round"></span>
+                                        </label>
+                                    </div>
                                 </div>
                             </div>
                             {/* <div className="col-6">

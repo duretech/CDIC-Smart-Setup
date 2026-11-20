@@ -1417,6 +1417,7 @@ const refreshDataAfterUpdate = async (orguid) => {
       freshTemplate.description = res.data.programdetails.description;
       freshTemplate.disclaimer = res.data.programdetails.disclaimer;
       freshTemplate.logo = res.data.programdetails.logo;
+      freshTemplate.mfaFlag = res.data.programdetails.mfaFlag === true;
       freshTemplate.name = res.data.programdetails.name;
       freshTemplate.programuid = res.data.programdetails.programuid;
       freshTemplate.selectedlanguage = res.data.programdetails.selectedlanguage;
@@ -1942,6 +1943,7 @@ const refreshDataAfterUpdate = async (orguid) => {
           res.data.description = data.programdetails.description
           res.data.disclaimer = data.programdetails.disclaimer
           res.data.logo = data.programdetails.logo
+          res.data.mfaFlag = data.programdetails.mfaFlag === true;
           res.data.name = data.programdetails.name
           res.data.resetPassFlag = data.programdetails.resetPassFlag || true;
           res.data.programuid = data.programdetails.programuid
