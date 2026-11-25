@@ -454,6 +454,23 @@ body {
   margin: 1rem;
 }
 
+.program-switch-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  margin-left: -0.75rem;
+  margin-right: -0.75rem;
+}
+
+.program-switch-item {
+  flex: 1 1 11rem;
+  min-width: 10rem;
+  max-width: 100%;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+  margin-bottom: 1rem;
+}
+
 #sidebar.active {
   text-align: center;
   left: 0;
