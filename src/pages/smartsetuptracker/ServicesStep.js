@@ -3032,8 +3032,8 @@ arrayHolder[stageIndex].dataelements = stageObj.dataelements.map((el, i) => {
                       <tbody className="formsbody">
                         {!isPatientDashboardStage(stage) && stage.dataelements.map((dataElement, elementIndex) => (
                           <tr className={checkServiceQuestionForDisable(stage.name, dataElement.name)} key={`elm2_${elementIndex}`}>
-                            <td>{dataElement.name}</td>
-                            <td className="texttablestyle">{dataElement.attributeRefType}</td>
+                            <td>{getTranslatedLabels(dataElement)}</td>
+                            <td className="texttablestyle">{t(dataElement.attributeRefType)}</td>
                             <td className="texttablestyle">{dataElement.mandatory == 'true' || dataElement.mandatory == true ? t("Yes") : t("No")}</td>
                             <td>{getCoreTypeValue(dataElement)}</td>
                             <td className="td-actions justify-content-center">
