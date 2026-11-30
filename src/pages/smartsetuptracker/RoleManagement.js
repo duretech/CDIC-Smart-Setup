@@ -1419,6 +1419,7 @@ const refreshDataAfterUpdate = async (orguid) => {
       freshTemplate.logo = res.data.programdetails.logo;
       freshTemplate.mfaFlag = res.data.programdetails.mfaFlag === true;
       freshTemplate.name = res.data.programdetails.name;
+      freshTemplate.resetPassFlag = res.data.programdetails.resetPassFlag || true;
       freshTemplate.programuid = res.data.programdetails.programuid;
       freshTemplate.selectedlanguage = res.data.programdetails.selectedlanguage;
       freshTemplate.users = res.data.programdetails.users;
