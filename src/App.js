@@ -77,7 +77,7 @@ function App() {
   }, [translations, savedLocale]);
   
   return (
-    <Router basename="/smartsetupv2">
+    <Router basename="/smartsetupv2"> {/* TODO: change basename to the base name of the app */}
       <Toaster
           containerStyle={{ zIndex: 99999 }}
           position="bottom-right"
