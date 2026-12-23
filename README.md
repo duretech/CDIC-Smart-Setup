@@ -33,48 +33,6 @@ export const basicAuthToken = "YOUR_BASIC_AUTH_KEY";
 
 ---
 
-## 🔐 Encryption secrets
-
-Smart Setup decrypts the forgot-password token response with AES-CBC in `src/component/AesEnc.js`. The source ships with placeholders only. Replace each placeholder, then rebuild. Do not commit the real values.
-
-These values are compiled into the frontend bundle. They keep the repository free of real keys. They do not stay secret from someone who can read the built JavaScript.
-
-**The AES key and IV must be the same as the backend.** Use the `SECRET_KEY` and `INIT_VECTOR` already set in the CDIC backend (`EncryptionUtil.java` in the CDIC-Backend-Service repository). If the frontend and backend values differ, token validation fails and the new-password step does not open.
-
-Do not generate a new key and IV for Smart Setup alone. A new pair works only when the same pair is also written into the backend and the backend is rebuilt and redeployed. Changing a value makes data already encrypted with the old value unreadable.
-
-### Which file to edit
-
-| Placeholder | File | Rule |
-|---|---|---|
-| `YOUR_AES_KEY_16B` | `src/component/AesEnc.js` | Same key as the backend. Exactly 16, 24, or 32 characters (AES-128, AES-192, or AES-256) |
-| `YOUR_AES_IV_16CH` | `src/component/AesEnc.js` | Same IV as the backend. Exactly 16 characters |
-
-### Replace them
-
-1. Copy the backend `SECRET_KEY` and `INIT_VECTOR`. Do not invent a separate pair for this app.
-2. Replace `YOUR_AES_KEY_16B` and `YOUR_AES_IV_16CH` in `src/component/AesEnc.js` with those backend values. The key length must be 16, 24, or 32 characters, and the IV must be 16 characters. A different length makes AES encryption fail.
-3. Rebuild with `npm run build`.
-
-If you are creating a new environment and the backend still has placeholders, generate one key and one IV, put that same pair in the backend and in `src/component/AesEnc.js`, then rebuild both. From the project root, with Node.js:
-
-```bash
-# SECRET_KEY — 32 characters, AES-256. Use this same value in the backend.
-node -e "console.log(require('crypto').randomBytes(16).toString('hex'))"
-
-# INIT_VECTOR — 16 characters. Use this same value in the backend.
-node -e "console.log(require('crypto').randomBytes(8).toString('hex'))"
-```
-
-OpenSSL does the same thing:
-
-```bash
-openssl rand -hex 16
-openssl rand -hex 8
-```
-
----
-
 ## 🔐 Basic Authentication Configuration
 
 Basic Authentication requires a Base64-encoded value derived from username and password use below default credentials for same:
@@ -119,6 +77,48 @@ System.out.println(auth);
 #Copy the auth value from console and use it as Authorization header
 ---
 
+---
+
+## 🔐 Encryption secrets
+
+Smart Setup decrypts the forgot-password token response with AES-CBC in `src/component/AesEnc.js`. The source ships with placeholders only. Replace each placeholder, then rebuild. Do not commit the real values.
+
+These values are compiled into the frontend bundle. They keep the repository free of real keys. They do not stay secret from someone who can read the built JavaScript.
+
+**The AES key and IV must be the same as the backend.** Use the `SECRET_KEY` and `INIT_VECTOR` already set in the CDIC backend (`EncryptionUtil.java` in the CDIC-Backend-Service repository). If the frontend and backend values differ, token validation fails and the new-password step does not open.
+
+Do not generate a new key and IV for Smart Setup alone. A new pair works only when the same pair is also written into the backend and the backend is rebuilt and redeployed. Changing a value makes data already encrypted with the old value unreadable.
+
+### Which file to edit
+
+| Placeholder | File | Rule |
+|---|---|---|
+| `YOUR_AES_KEY_16B` | `src/component/AesEnc.js` | Same key as the backend. Exactly 16, 24, or 32 characters (AES-128, AES-192, or AES-256) |
+| `YOUR_AES_IV_16CH` | `src/component/AesEnc.js` | Same IV as the backend. Exactly 16 characters |
+
+### Replace them
+
+1. Copy the backend `SECRET_KEY` and `INIT_VECTOR`. Do not invent a separate pair for this app.
+2. Replace `YOUR_AES_KEY_16B` and `YOUR_AES_IV_16CH` in `src/component/AesEnc.js` with those backend values. The key length must be 16, 24, or 32 characters, and the IV must be 16 characters. A different length makes AES encryption fail.
+3. Rebuild with `npm run build`.
+
+If you are creating a new environment and the backend still has placeholders, generate one key and one IV, put that same pair in the backend and in `src/component/AesEnc.js`, then rebuild both. From the project root, with Node.js:
+
+```bash
+# SECRET_KEY — 32 characters, AES-256. Use this same value in the backend.
+node -e "console.log(require('crypto').randomBytes(16).toString('hex'))"
+
+# INIT_VECTOR — 16 characters. Use this same value in the backend.
+node -e "console.log(require('crypto').randomBytes(8).toString('hex'))"
+```
+
+OpenSSL does the same thing:
+
+```bash
+openssl rand -hex 16
+openssl rand -hex 8
+```
+
 
 ## 📁 Deployment Folder (basename)
 
@@ -152,8 +152,8 @@ https://YOUR_SERVER_URL/smartsetupv2
 ## ✅ Final Checklist
 
 - appconfig.json updated
-- encryption placeholders replaced in `AesEnc.js`, and the key and IV match the backend
 - placeholder Base64 key replaced during deployment
+- encryption placeholders replaced in `AesEnc.js`, and the key and IV match the backend
 - basename matches folder
 - media folder created
 - CSP updated
